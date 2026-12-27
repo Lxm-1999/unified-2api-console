@@ -1,0 +1,15 @@
+{
+  "name": "WorkBuddy",
+  "version": "2.4.2",
+  "generatedAt": "2026-12-27T14:10:38.523378Z",
+  "base": "/",
+  "variant": "workbuddy-actual",
+  "files": {
+    "index.html": "9c87524f15e701f2a3476b7472f1d94e291ac31a5e277aff7b1244e5194ec5a2",
+    "ui-shell.css": "b95ea11eb9c64ff15b21cd513b9ab8530a3aac7db4079248827ed8153b28fa02",
+    "ui-shell.js": "0754adf8eaa1637f47bf7ad161c7bb56574b9359d27605fff8ebfe8ca99f1ef6",
+    "quick-icon.png": "522be377bce78f097f45dc958119d2ea4800b9fee96b7180d083bf960c253dc9",
+    "README.md": "e05c7c724fda6b036efdd47f55b63be128670c0282a3cd594e9cef1c6028e9f1",
+    "SETTINGS_EXTENSION.md": "2b514b8b76ee1fc86504cf4da26df373d6c9c129ebb5722721e0f0a994fef5a2"
+  }
+}

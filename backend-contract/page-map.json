@@ -1,0 +1,3141 @@
+{
+  "generatedAt": "2026-12-27T14:10:51.664Z",
+  "schemaVersion": "1.0.0",
+  "frontend": {
+    "shell": "WorkBuddy 实装统一前端壳（index.html 内联完整 CSS/JS + ui-shell.css/js + quick-icon.png）",
+    "indexBytes": 1097646,
+    "indexSha256": "9c87524f15e701f2a3476b7472f1d94e291ac31a5e277aff7b1244e5194ec5a2",
+    "clientContractMerged": true,
+    "settingsOrder": [
+      "客户端契约",
+      "出口代理"
+    ]
+  },
+  "pageOrder": [
+    "总览(#/overview)",
+    "号池(#/pool)",
+    "日志(#/logs)",
+    "模型(#/models)",
+    "网关(#/gateway)",
+    "设置(#/settings)"
+  ],
+  "ownershipRules": {
+    "common": "模板通用部分：前端壳、通用后端三模式（local/proxy/adapter）、内置适配桥、客户端契约接口、upgrade/install/deep-check 机制",
+    "adapter": "通用接口下的真实数据与写操作由适配桥对接（buddy-switch/magpie/cockpit 已内置）；其它私有系统通过 project-adapter.json 或 project-adapter.mjs 接真实数据",
+    "projectTune": "项目专属差异（登录授权方式、专属前端面板/字段、项目私有业务）：写项目自己的 project-adapter.mjs（后端）或 postUpgrade 脚本（前端适配后补丁），模板不内嵌项目特例",
+    "optional": "项目未开通的能力返回可读 4xx/501，绝不返回假成功"
+  },
+  "pages": [
+    {
+      "id": "overview",
+      "label": "总览",
+      "order": 1,
+      "hash": "#/overview",
+      "hashAliases": [],
+      "tab": "overview",
+      "module": "generic-backend/lib/pages/overview.mjs",
+      "hint": "range today|7d|30d、KPI/积分维度、分布 tab、最近请求点击详情抽屉、异常数字跳号池筛选",
+      "endpointCount": 5,
+      "interactionCount": 6,
+      "endpoints": [
+        {
+          "id": "usage",
+          "method": "GET",
+          "path": "/v1/usage",
+          "probe": true,
+          "contractPage": "总览/号池",
+          "primary": "overview",
+          "sharedWith": [
+            "pool"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "object": "string",
+            "startedAt": "string",
+            "uptimeSeconds": "number",
+            "totals": {
+              "requests": "number",
+              "inputTokens": "number",
+              "outputTokens": "number",
+              "cacheReadTokens": "number",
+              "cacheWriteTokens": "number",
+              "reasoningTokens": "number",
+              "freshRuns": "number",
+              "warmIncrementalHits": "number",
+              "parkedToolResumes": "number"
+            },
+            "byAccount": "object",
+            "byModel": "object",
+            "cacheHitRatePercent": "number",
+            "settings": {
+              "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\""
+            },
+            "runtime": {
+              "standbyWs": "number",
+              "warmIdleSessions": "number",
+              "warmIncrementalSessions": "number",
+              "parkedToolSessions": "number"
+            },
+            "groups": {
+              "$items": {
+                "name": "string",
+                "defined": "boolean",
+                "totalAccounts": "number",
+                "enabledAccounts": "number",
+                "healthyAccounts": "number",
+                "boundKeys": "number"
+              }
+            },
+            "keyPool": {
+              "$items": {
+                "slotId": "string",
+                "label": "string",
+                "enabled": "boolean",
+                "healthy": "boolean",
+                "maskedKey": "string"
+              }
+            },
+            "affinities": "array"
+          }
+        },
+        {
+          "id": "overview",
+          "method": "GET",
+          "path": "/v1/admin/overview",
+          "probe": true,
+          "contractPage": "总览",
+          "primary": "overview",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "object": "string",
+            "range": "string",
+            "since": "number",
+            "bucketHours": "number",
+            "totals": {
+              "requests": "number",
+              "errors": "number",
+              "inputTokens": "number",
+              "outputTokens": "number",
+              "cacheReadTokens": "number",
+              "totalTokens": "number",
+              "cacheHitRatePercent": "number"
+            },
+            "trend": {
+              "$items": {
+                "t": "number",
+                "requests": "number",
+                "errors": "number",
+                "inputTokens": "number",
+                "outputTokens": "number",
+                "cacheReadTokens": "number",
+                "credit": "number"
+              }
+            },
+            "byModel": "array",
+            "byRoutedModel": "array",
+            "byAccount": "array",
+            "byAccountCredit": "array",
+            "byKey": "array",
+            "byIp": "array",
+            "recent": {
+              "$items": {
+                "at": "number",
+                "account": "string",
+                "client": "string",
+                "model": "string",
+                "key": "string",
+                "ip": "string",
+                "status": "number",
+                "ok": "boolean",
+                "durationMs": "number",
+                "ttftMs": "number",
+                "inputTokens": "number",
+                "outputTokens": "number",
+                "cacheReadTokens": "number",
+                "traceId?": "string",
+                "traceAvailable?": "boolean"
+              }
+            },
+            "runtime": {
+              "standbyWs": "number",
+              "warmIdleSessions": "number",
+              "warmIncrementalSessions": "number",
+              "parkedToolSessions": "number"
+            },
+            "runtimeMemory": {
+              "rssMb": "number",
+              "heapUsedMb": "number",
+              "heapTotalMb": "number",
+              "externalMb": "number",
+              "arrayBuffersMb": "number",
+              "totalSystemMb": "number",
+              "memPercent": "number",
+              "cpuPercent": "number",
+              "uptimeSeconds": "number"
+            },
+            "upstreamAnomalies": {
+              "windowHours": "number",
+              "totals": "object",
+              "last1h": "object",
+              "last24h": "object",
+              "details": "object"
+            },
+            "ipRecorded": "boolean",
+            "groups": {
+              "$items": {
+                "name": "string",
+                "defined": "boolean",
+                "totalAccounts": "number",
+                "enabledAccounts": "number",
+                "healthyAccounts": "number",
+                "boundKeys": "number"
+              }
+            },
+            "keyPool": {
+              "$items": {
+                "slotId": "string",
+                "label": "string",
+                "enabled": "boolean",
+                "healthy": "boolean"
+              }
+            },
+            "earliestLogAt": "number"
+          }
+        },
+        {
+          "id": "logs-list",
+          "method": "GET",
+          "path": "/v1/admin/logs",
+          "probe": true,
+          "contractPage": "日志/总览",
+          "primary": "logs",
+          "sharedWith": [
+            "overview"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "logs": {
+              "$items": {
+                "id": "string",
+                "startedAt": "string",
+                "status": "string",
+                "httpStatus": "number",
+                "protocol": "string",
+                "stream": "boolean",
+                "requestedModel": "string",
+                "ttftMs": "number|null",
+                "durationMs": "number|null",
+                "toolCount": "number|null",
+                "emittedToolCallsCount": "number",
+                "hasThinking": "boolean",
+                "upstreamSentChars": "number",
+                "transcriptTotalChars": "number",
+                "outputChars": "number"
+              }
+            }
+          }
+        },
+        {
+          "id": "logs-detail",
+          "method": "GET",
+          "path": "/v1/admin/logs/:id",
+          "probe": false,
+          "contractPage": "日志/总览",
+          "primary": "logs",
+          "sharedWith": [
+            "overview"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "id": "string",
+            "startedAt": "string",
+            "status": "string",
+            "messageCount": "number",
+            "imageCount": "number|null",
+            "toolNames": "array|null",
+            "fingerprint": {
+              "conversation?": "string",
+              "priorPrefix?": "string",
+              "currentPrefix?": "string"
+            },
+            "attempts?": {
+              "$items": {
+                "outcome": "string",
+                "offsetMs": "number",
+                "account?": "string",
+                "execMode?": "string",
+                "errorKind?": "string",
+                "durationMs?": "number"
+              }
+            },
+            "errorMessage?": "string",
+            "stopReason?": "string",
+            "httpStatus?": "number",
+            "protocol?": "string",
+            "stream?": "boolean",
+            "requestedModel?": "string",
+            "ttftMs?": "number|null",
+            "durationMs?": "number|null",
+            "toolCount?": "number|null",
+            "emittedToolCallsCount?": "number",
+            "hasThinking?": "boolean",
+            "upstreamSentChars?": "number",
+            "transcriptTotalChars?": "number",
+            "outputChars?": "number",
+            "clientKeyId?": "string",
+            "clientKeyName?": "string",
+            "clientIp?": "string",
+            "userAgent?": "string",
+            "client?": "string",
+            "slotId?": "string",
+            "accountLabel?": "string",
+            "accountGroup?": "string",
+            "maskedKey?": "string",
+            "execMode?": "string",
+            "usedProxy?": "boolean",
+            "toolBridge?": "string",
+            "agentMode?": "string",
+            "thinkingEffort?": "string",
+            "metrics?": "object"
+          }
+        },
+        {
+          "id": "admin-api-overview-legacy",
+          "method": "GET",
+          "path": "/admin/api/overview",
+          "probe": false,
+          "contractPage": "总览（旧 Unified Overview 挂载兼容）",
+          "primary": "overview",
+          "sharedWith": [],
+          "layer": "optional",
+          "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+          "responseShape": {
+            "bucketHours": "number",
+            "totals": "object|null",
+            "trend": "array",
+            "byModel": "array|null",
+            "byRoutedModel": "array|null",
+            "byAccount": "array|null",
+            "byAccountCredit": "array|null",
+            "byKey": "array|null",
+            "byIp": "array|null",
+            "recent": "array",
+            "upstreamAnomalies": {
+              "windowHours": "number",
+              "totals": "object",
+              "last1h": "object",
+              "last24h": "object",
+              "details": "object"
+            },
+            "pool": {
+              "total": "number|null",
+              "ok": "number|null",
+              "exhausted": "number|null",
+              "disabled": "number|null",
+              "inflight": "number|null",
+              "tripped": "number|null",
+              "strategy": "string|null"
+            },
+            "accounts": "array|null",
+            "gateway": {
+              "running": "boolean",
+              "port": "number",
+              "uptimeS": "number",
+              "version": "string"
+            },
+            "extra": "object",
+            "models": {
+              "total": "number|null",
+              "ok": "number|null"
+            },
+            "requests": {
+              "today": "number|null",
+              "success_rate": "number|null",
+              "errors_recent": "array"
+            },
+            "trend24": "null"
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "id": "global-trace-drawer",
+          "label": "点击日志/最近请求行 → 抽屉详情（上一条/下一条/刷新/复制诊断/关闭）",
+          "area": "请求诊断抽屉",
+          "reuse": "common",
+          "contractPage": "全局/总览/日志",
+          "endpoints": [
+            "GET /v1/admin/logs/:id"
+          ],
+          "behavior": "按 req_<hex> 读取详情（摘要 + messageCount/imageCount/toolNames/fingerprint/attempts/errorMessage/metrics 等），缺失返回 404；刷新重新 GET，上下条在本地过滤后的日志列表切换。",
+          "acceptance": "点击行发送真实 GET 并渲染详情；错误显示可读消息，不静默空内容。"
+        },
+        {
+          "id": "overview-range",
+          "label": "今天 / 近 7 天 / 近 30 天 分段按钮",
+          "area": "时间范围",
+          "reuse": "common",
+          "contractPage": "总览",
+          "endpoints": [
+            "GET /v1/admin/overview"
+          ],
+          "behavior": "切换后立即 GET /v1/admin/overview?range=... 并重绘指标、趋势、分布、最近请求；每 5s 自动刷新当前范围。",
+          "acceptance": "三个范围请求参数正确且返回对应聚合数据；旧数据立即刷新。"
+        },
+        {
+          "id": "overview-dist-tabs",
+          "label": "请求模型 / 实际消耗 / 按账号 / 按密钥 / 按 IP 切换",
+          "area": "分布图",
+          "reuse": "frontend-only",
+          "contractPage": "总览",
+          "endpoints": [
+            "GET /v1/admin/overview"
+          ],
+          "behavior": "切换展示 overview 返回的 byModel / byAccountCredit / byAccount / byKey / byIp；「实际消耗」按请求日志 credit 聚合每个账号的实扣积分（环形图与中心总值按积分显示）；IP 未记录时显示提示（ipRecorded=false）。",
+          "acceptance": "5 个维度切换正常，空数据有空态。"
+        },
+        {
+          "id": "overview-recent-filters",
+          "label": "最近请求按 IP / 密钥 / 客户端筛选 + 点击行打开诊断",
+          "area": "最近请求",
+          "reuse": "common",
+          "contractPage": "总览",
+          "endpoints": [
+            "GET /v1/admin/logs/:id"
+          ],
+          "behavior": "筛选本地基于 overview.recent 与 logs；点击行按 traceId 请求日志详情并打开抽屉。",
+          "acceptance": "筛选可重置；行点击 GET 日志详情 200。"
+        },
+        {
+          "id": "overview-jumps",
+          "label": "异常/冻结/耗尽数字 → 号池异常筛选；查看全部日志 → 日志页；添加凭证 → 号池添加弹窗；查看调用密钥 → 网关页",
+          "area": "快捷跳转",
+          "reuse": "frontend-only",
+          "contractPage": "总览",
+          "endpoints": [],
+          "behavior": "切换对应 tab/hash 并设置筛选或打开添加弹窗；新手引导横幅只在号池为空时显示。",
+          "acceptance": "跳转后 tab/hash 与筛选状态正确。"
+        },
+        {
+          "id": "global-legacy-overview-api",
+          "label": "window.Overview.mount 兼容接口",
+          "area": "旧统一总览挂载",
+          "reuse": "optional",
+          "contractPage": "总览（兼容）",
+          "endpoints": [
+            "GET /admin/api/overview"
+          ],
+          "behavior": "仅在存在 #overview-root 且 window.Overview 提供 mount 时由旧统一总览脚本请求；当前 v2 主界面总览使用 /v1/admin/overview。后端 /admin/api/overview 已挂载并返回旧版汇总形状。",
+          "acceptance": "可选兼容路径；不启用旧 Overview 脚本时可返回空骨架或 404，但已被前端/后端源码引用，契约保留记录。"
+        }
+      ]
+    },
+    {
+      "id": "pool",
+      "label": "号池",
+      "order": 2,
+      "hash": "#/pool",
+      "hashAliases": [
+        "#/credentials"
+      ],
+      "tab": "credentials",
+      "module": "generic-backend/lib/pages/pool.mjs",
+      "hint": "8s 轮询、添加凭证(OAuth/Token·JSON/本地导入)、筛选/搜索/排序、分配方式/并发/自动刷新、刷新额度、导出、分组管理、同步智能体、重测、清理云会话、清理冻结、批量启停/删/分组/代理、行内启停/分组/备注/代理/智能体/解封/删除",
+      "endpointCount": 28,
+      "interactionCount": 26,
+      "endpoints": [
+        {
+          "id": "quota-auto-sync-get",
+          "method": "GET",
+          "path": "/admin/api/quota-auto-sync",
+          "probe": true,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "intervalMinutes": "number",
+            "running": "boolean",
+            "lastRunAt?": "number|null",
+            "completedAt?": "number|null",
+            "total?": "number",
+            "done?": "number"
+          }
+        },
+        {
+          "id": "quota-auto-sync-set",
+          "method": "POST",
+          "path": "/admin/api/quota-auto-sync",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "intervalMinutes": "number",
+            "running": "boolean",
+            "lastRunAt?": "number|null",
+            "completedAt?": "number|null",
+            "total?": "number",
+            "done?": "number"
+          }
+        },
+        {
+          "id": "usage",
+          "method": "GET",
+          "path": "/v1/usage",
+          "probe": true,
+          "contractPage": "总览/号池",
+          "primary": "overview",
+          "sharedWith": [
+            "pool"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "object": "string",
+            "startedAt": "string",
+            "uptimeSeconds": "number",
+            "totals": {
+              "requests": "number",
+              "inputTokens": "number",
+              "outputTokens": "number",
+              "cacheReadTokens": "number",
+              "cacheWriteTokens": "number",
+              "reasoningTokens": "number",
+              "freshRuns": "number",
+              "warmIncrementalHits": "number",
+              "parkedToolResumes": "number"
+            },
+            "byAccount": "object",
+            "byModel": "object",
+            "cacheHitRatePercent": "number",
+            "settings": {
+              "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\""
+            },
+            "runtime": {
+              "standbyWs": "number",
+              "warmIdleSessions": "number",
+              "warmIncrementalSessions": "number",
+              "parkedToolSessions": "number"
+            },
+            "groups": {
+              "$items": {
+                "name": "string",
+                "defined": "boolean",
+                "totalAccounts": "number",
+                "enabledAccounts": "number",
+                "healthyAccounts": "number",
+                "boundKeys": "number"
+              }
+            },
+            "keyPool": {
+              "$items": {
+                "slotId": "string",
+                "label": "string",
+                "enabled": "boolean",
+                "healthy": "boolean",
+                "maskedKey": "string"
+              }
+            },
+            "affinities": "array"
+          }
+        },
+        {
+          "id": "quota",
+          "method": "GET",
+          "path": "/v1/quota",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "object": "string",
+            "accounts": {
+              "$items": {
+                "slotId": "string",
+                "maskedKey": "string",
+                "status": "string",
+                "tokenRemainingSec?": "number",
+                "cloudSessionCount?": "number",
+                "quota?": "object",
+                "identity?": "object",
+                "capabilities?": "object"
+              }
+            },
+            "settings": {
+              "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\""
+            },
+            "runtime": {
+              "standbyWs": "number"
+            },
+            "groups": {
+              "$items": {
+                "name": "string",
+                "defined": "boolean",
+                "totalAccounts": "number",
+                "enabledAccounts": "number",
+                "healthyAccounts": "number",
+                "boundKeys": "number"
+              }
+            },
+            "keyPool": {
+              "$items": {
+                "slotId": "string",
+                "label": "string",
+                "enabled": "boolean",
+                "healthy": "boolean"
+              }
+            },
+            "affinities": "array",
+            "gatewaySessionUsage": {
+              "startedAt": "string",
+              "uptimeSeconds": "number",
+              "totals": "object",
+              "byAccount": "object",
+              "byModel": "object",
+              "cacheHitRatePercent": "number"
+            }
+          }
+        },
+        {
+          "id": "settings-get",
+          "method": "GET",
+          "path": "/v1/admin/settings",
+          "probe": true,
+          "contractPage": "设置/号池",
+          "primary": "settings",
+          "sharedWith": [
+            "pool"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "settings": {
+              "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\"（兼容旧别名 credits→quota-first、lru→round-robin）",
+              "maxInflightPerSlot": "number",
+              "egressProxyMode": "\"system\"|\"manual\"",
+              "egressProxyUrl": "string",
+              "sessionAffinityEnabled?": "boolean",
+              "sessionAffinityTtlSeconds?": "number",
+              "autoDisableExhaustedKeys?": "boolean",
+              "incognitoMode?": "boolean",
+              "taskLaneEnabled?": "boolean",
+              "taskLaneStateful?": "boolean",
+              "autoEnsureCodingAgent?": "boolean",
+              "zcodeAutoTrimOnFilter?": "boolean",
+              "customAgentPrompt?": "string",
+              "customAgentPromptBaseHash?": "string",
+              "defaultCustomAgentPrompt?": "string",
+              "defaultCustomAgentPromptHash?": "string",
+              "taskLaneAnchorPrompt?": "string",
+              "taskLaneAnchorPromptBaseHash?": "string",
+              "defaultTaskLaneAnchorPrompt?": "string",
+              "defaultTaskLaneAnchorPromptHash?": "string",
+              "taskLaneToolSpecEvery?": "number",
+              "proactiveWorkspaceTools?": "boolean",
+              "toolBridgeExtraNote?": "string",
+              "toolBridgeMode?": "string",
+              "replyPreference?": "string",
+              "sanitizeClientSystemPrompt?": "string",
+              "showRoutedModelInThinking?": "string"
+            }
+          }
+        },
+        {
+          "id": "settings-post",
+          "method": "POST",
+          "path": "/v1/admin/settings",
+          "probe": false,
+          "contractPage": "设置/号池",
+          "primary": "settings",
+          "sharedWith": [
+            "pool"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "settings": "object"
+          }
+        },
+        {
+          "id": "groups-get",
+          "method": "GET",
+          "path": "/v1/admin/groups",
+          "probe": true,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "groups": {
+              "$items": {
+                "name": "string",
+                "defined": "boolean",
+                "totalAccounts": "number",
+                "enabledAccounts": "number",
+                "healthyAccounts": "number",
+                "boundKeys": "number"
+              }
+            }
+          }
+        },
+        {
+          "id": "groups-create",
+          "method": "POST",
+          "path": "/v1/admin/groups",
+          "probe": false,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "name": "string",
+            "groups": "array"
+          }
+        },
+        {
+          "id": "groups-rename",
+          "method": "PATCH",
+          "path": "/v1/admin/groups/:name",
+          "probe": false,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "oldName": "string",
+            "newName": "string",
+            "updatedKeys": "number",
+            "groups": "array",
+            "keyPool": "array",
+            "clientKeys": "array"
+          }
+        },
+        {
+          "id": "groups-delete",
+          "method": "DELETE",
+          "path": "/v1/admin/groups/:name",
+          "probe": false,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-add",
+          "method": "POST",
+          "path": "/v1/admin/keys",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "slot": "object",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-patch",
+          "method": "PATCH",
+          "path": "/v1/admin/keys/:slotId",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-delete",
+          "method": "DELETE",
+          "path": "/v1/admin/keys/:slotId",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-batch",
+          "method": "POST",
+          "path": "/v1/admin/keys/batch",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "affected": "number",
+            "changed": "number",
+            "okCount": "number",
+            "failedCount": "number",
+            "reports": "array",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-recheck",
+          "method": "POST",
+          "path": "/v1/admin/keys/:slotId/recheck",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "recovered": "boolean",
+            "slot?": "object",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-export",
+          "method": "POST",
+          "path": "/v1/admin/keys/export",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "exportedAt": "string",
+            "version": "number",
+            "credentials": {
+              "$items": {
+                "apiKey": "string",
+                "enabled": "boolean",
+                "label?": "string",
+                "group?": "string",
+                "proxyUrl?": "string",
+                "chatAgentId?": "string"
+              }
+            },
+            "account_count": "number",
+            "exported_data": {
+              "$items": {
+                "id": "string",
+                "email": "string",
+                "uid": "string",
+                "nickname": "string",
+                "access_token": "string",
+                "refresh_token": "string",
+                "token_type": "string",
+                "expires_at": "number",
+                "domain": "string",
+                "dosage_notify_code": "string",
+                "payment_type": "string",
+                "quota_raw": "object",
+                "auth_raw": "object",
+                "profile_raw": "object",
+                "usage_raw": "object",
+                "status": "string",
+                "quota_query_last_error": "string",
+                "quota_query_last_error_at": "number",
+                "usage_updated_at": "number",
+                "created_at": "number",
+                "last_used": "number",
+                "last_switched_at": "number",
+                "enabled": "boolean",
+                "label?": "string",
+                "group?": "string",
+                "proxy?": "string",
+                "chat_agent_id?": "string"
+              }
+            }
+          }
+        },
+        {
+          "id": "keys-import-json",
+          "method": "POST",
+          "path": "/v1/admin/keys/import-json",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "imported": "number",
+            "added": "number",
+            "updated": "number",
+            "skipped": "number",
+            "errors": "array",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-local-import-preview",
+          "method": "GET",
+          "path": "/v1/admin/keys/local-import/preview",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "supported": "boolean",
+            "source": "string",
+            "accounts": {
+              "$items": {
+                "id": "string",
+                "label": "string",
+                "accountId?": "string",
+                "email?": "string",
+                "region?": "string",
+                "accessTokenValid": "boolean",
+                "sessionExpired": "boolean",
+                "alreadyExists": "boolean",
+                "existingEnabled": "boolean|null"
+              }
+            },
+            "errors": "array"
+          }
+        },
+        {
+          "id": "keys-local-import",
+          "method": "POST",
+          "path": "/v1/admin/keys/local-import",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "found": "number",
+            "imported": "number",
+            "added": "number",
+            "updated": "number",
+            "skippedExisting": "number",
+            "failed": "number",
+            "results": "array",
+            "scanErrors": "array",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-clear-cloud-sessions",
+          "method": "POST",
+          "path": "/v1/admin/keys/clear-cloud-sessions",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "totalDeleted": "number",
+            "totalPurged": "number",
+            "okCount": "number",
+            "partialCount": "number",
+            "failedCount": "number",
+            "results": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-sync-agents",
+          "method": "POST",
+          "path": "/v1/admin/keys/sync-agents",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "mode": "string",
+            "setAsDefault": "boolean",
+            "total": "number",
+            "upgraded": "number",
+            "created": "number",
+            "unchanged": "number",
+            "failedCount": "number",
+            "results": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-agents-list",
+          "method": "GET",
+          "path": "/v1/admin/keys/:slotId/agents",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "slotId": "string",
+            "boundAgentId": "string",
+            "agents": "array"
+          }
+        },
+        {
+          "id": "keys-agents-ensure",
+          "method": "POST",
+          "path": "/v1/admin/keys/:slotId/agents/ensure",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "slotId": "string",
+            "chatAgentId": "string",
+            "action": "string",
+            "boundAsDefault": "boolean",
+            "previousName": "string",
+            "agents": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "keys-agents-update",
+          "method": "POST",
+          "path": "/v1/admin/keys/:slotId/agents/update",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "slotId": "string",
+            "agentId": "string",
+            "agents": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "oauth-discovery-url",
+          "method": "POST",
+          "path": "/v1/admin/oauth/discovery-url",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "discoveryUrl": "string",
+            "nonce": "string"
+          }
+        },
+        {
+          "id": "oauth-start",
+          "method": "POST",
+          "path": "/v1/admin/oauth/start",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "flowId": "string",
+            "authUrl": "string",
+            "redirectUri": "string",
+            "issuerUrl": "string",
+            "wsHost": "string",
+            "region": "string",
+            "accountId": "string"
+          }
+        },
+        {
+          "id": "oauth-status",
+          "method": "GET",
+          "path": "/v1/admin/oauth/status",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "status": "string",
+            "error": "string",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "oauth-complete",
+          "method": "POST",
+          "path": "/v1/admin/oauth/complete",
+          "probe": false,
+          "contractPage": "号池",
+          "primary": "pool",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "slot": "object",
+            "keyPool": "array"
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "id": "pool-poll",
+          "label": "进入号池加载 /v1/usage；每 8s 刷新或带 force 刷新 /v1/quota",
+          "area": "首屏与刷新",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "GET /v1/usage",
+            "GET /v1/quota"
+          ],
+          "behavior": "首屏 GET /v1/usage 返回 settings/keyPool/groups/affinities/runtime/totals；刷新额度用 GET /v1/quota?force=1&slotIds=... 返回 accounts[]、keyPool、groups、gatewaySessionUsage、settings。",
+          "acceptance": "号池 127 条全量渲染不截断；数据源为真实账号状态与额度。"
+        },
+        {
+          "id": "pool-add-open",
+          "label": "+ 添加凭证 打开弹窗（三个页签：OAuth 授权 / Token·JSON / 本地导入）",
+          "area": "添加凭证",
+          "reuse": "frontend-only",
+          "contractPage": "号池",
+          "endpoints": [],
+          "behavior": "三个页签各自独立面板（OAuth 授权 / Token·JSON / 本地导入），当前栏不丢失已填内容；打开弹窗默认停在 OAuth 授权栏并自动调用 POST /v1/admin/oauth/start 生成授权链接。",
+          "acceptance": "三个页签均可切换且不丢失输入；每栏的确认按钮都调用真实后端接口（见下三条）。"
+        },
+        {
+          "id": "add-credential-oauth",
+          "label": "OAuth 授权（打开自动生成授权链接 + 每 2s 轮询）",
+          "area": "添加凭证",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/oauth/start",
+            "GET /v1/admin/oauth/status"
+          ],
+          "behavior": "打开该栏自动 POST start 生成授权链接（形如 https://www.workbuddy.cn/login?platform=workbuddy&state=<redacted>，600s 有效）；展示授权链接输入框、复制按钮、“在浏览器中打开”按钮（普通窗口/无痕窗口/复制授权链接三选菜单）；每 2s 轮询 GET status?flowId=...，status=completed 时自动入池、关闭弹窗并刷新号池数据，status=error 时展示可读错误并允许重试，超过 600s 未完成提示刷新授权链接。项目可替换为自身 OAuth/设备码流程，但必须返回 flowId/authUrl 并在 status=completed 时真正写入账号池。",
+          "acceptance": "不支持 OAuth 的项目也必须保留该栏：接口返回明确错误或提供自身真实授权流程，禁止返回假成功；成功后账号出现在号池并触发额度同步。"
+        },
+        {
+          "id": "add-credential-token-json",
+          "label": "Token / JSON（粘贴纯 access token 或账号 JSON；也可选择/拖入 JSON 文件）",
+          "area": "添加凭证",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys",
+            "POST /v1/admin/keys/import-json"
+          ],
+          "behavior": "textarea 内容以 { 或 [ 开头时整体 POST /v1/admin/keys/import-json；否则按行拆分逐条 POST /v1/admin/keys（apiKey=该行）：纯 access token 由后端调 WorkBuddy GET {AuthBase}/v2/plugin/accounts 换取 uid/nickname 等信息后写入（取不到过期时间时 expiresAt=0）；账号 JSON 或 workbuddy:<uid>|<accessToken>|<refreshToken>|<domain> 直接解析写入。选择/拖入 JSON 文件走同一个 /v1/admin/keys/import-json 接口，支持 Cockpit Tools 导出格式（{credentials:[...]}/{exported_data:[...]}/{account_count,exported_data}/{accounts:[...]}/整份自动备份等）。",
+          "acceptance": "粘贴内容或文件不合法时返回可读 400 错误并 toast；合法凭证真实写入并在号池可见；按 uid 去重合并，重复导入不会产生重复账号。"
+        },
+        {
+          "id": "add-credential-local",
+          "label": "本地导入（扫描本机客户端登录态，支持加密凭据本地解密；勾选导入，覆盖更新保留原启停/分组/代理）",
+          "area": "添加凭证",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "GET /v1/admin/keys/local-import/preview",
+            "POST /v1/admin/keys/local-import"
+          ],
+          "behavior": "GET preview 返回 {supported,source,accounts:[{id,label,email,accountId,region,accessTokenValid,sessionExpired,alreadyExists,existingEnabled}],errors}（绝不返回令牌）；前端默认可勾选未过期且未在池中的账号，也允许勾选覆盖已有；POST 导入返回 {added,updated,failed,keyPool,groups} 并同步额度。",
+          "acceptance": "本机客户端不可用/非 Windows 时返回 supported:false 与可读说明；导入只传非敏感元数据 id；其他项目可替换为本机/其他客户端凭据发现，但保持预览与导入两接口。"
+        },
+        {
+          "id": "pool-filters-sort",
+          "label": "状态胶囊（全部/可用/停用/冷却/耗尽/失效/授权）+ 状态多选 + 搜索 + 分组筛选 + 排序 + 重置筛选",
+          "area": "筛选与排序",
+          "reuse": "frontend-only",
+          "contractPage": "号池",
+          "endpoints": [],
+          "behavior": "全部基于已加载数据本地过滤；状态筛选多选持久化；排序支持额度最多（按真实剩余积分 quota.totalCredits 降序，缺省退回积分分组剩余合计）/次数最多/等级优先/导入优先；搜索匹配备注/邮箱/分组/代理等。",
+          "acceptance": "筛选/排序后行数与状态胶囊计数一致，重置恢复全量；无隐藏行截断。"
+        },
+        {
+          "id": "pool-lb-strategy",
+          "label": "账号分配方式下拉（智能余量/额度优先/空闲优先/依次轮询）",
+          "area": "调度策略",
+          "reuse": "common",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/settings"
+          ],
+          "behavior": "读取 settings.lbStrategy 初始化；切换即时 POST /v1/admin/settings 并热更新调度策略：智能余量=剩余积分占比最高优先、额度优先=剩余积分最多优先、空闲优先=当前在途并发最少优先、依次轮询=按最久未使用轮流；已绑定的窗口会话保持原账号（粘性），新窗口按新策略选号。",
+          "acceptance": "保存后 GET settings 返回新值且实际调度使用该策略；失败回滚 UI 并提示。"
+        },
+        {
+          "id": "pool-concurrency-limit",
+          "label": "账号并发下拉（0/1/2/3/自定义）",
+          "area": "并发限制",
+          "reuse": "common",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/settings"
+          ],
+          "behavior": "POST settings 保存单账号最大同时请求数；自定义输入做范围校验后保存并刷新显示。",
+          "acceptance": "值持久化并影响实际并发准入控制。"
+        },
+        {
+          "id": "pool-auto-refresh",
+          "label": "自动刷新下拉：一键刷新 / 1/10/30 分钟 / 自定义 / 关闭",
+          "area": "自动刷新",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "GET /admin/api/quota-auto-sync",
+            "POST /admin/api/quota-auto-sync"
+          ],
+          "behavior": "启动读取间隔与进度，每 2s 轮询进度；选择分钟数 POST 设置；一键刷新触发全量刷新且不改间隔；完成后按 completedAt 刷新号池。",
+          "acceptance": "intervalMinutes/running/done/total 为真实状态；0 关闭后不再自动刷新；无额度体系的项目可固定返回 intervalMinutes:0,running:false 且一键刷新执行自身同步。"
+        },
+        {
+          "id": "pool-refresh-quota",
+          "label": "行内“刷新”按钮 / 批量同步额度（若启用）",
+          "area": "额度刷新",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "GET /v1/quota"
+          ],
+          "behavior": "单账号刷新 GET /v1/quota?force=1&slotIds=...，返回 accounts[0].status==='ok' 时更新额度/会话数，否则 toast 显示 accounts[0].error；批量按 5 个分片依次请求。",
+          "acceptance": "实际请求上游刷新额度并将结果写回 keyPool 快照；错误真实回传，不假成功。"
+        },
+        {
+          "id": "pool-more-export",
+          "label": "导出凭证 (JSON)",
+          "area": "更多菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/export"
+          ],
+          "behavior": "确认后调用导出接口；响应新增 account_count 与 exported_data[]（Cockpit Tools 兼容字段：uid/access_token/refresh_token/expires_at/domain/...），前端取 exported_data 生成裸账号对象数组 [ ... ] 下载（Cockpit Tools 的 provider_json_import 只认根数组或 {accounts:[...]}/{items:[...]}；{account_count, exported_data} 包装会被当单条记录报「缺少 access_token」），文件名 workbuddy_accounts_YYYY-MM-DD.json；旧版 credentials[]（apiKey 明文等）字段仍保留供原有再导入流程使用。",
+          "acceptance": "仅导出请求范围；下载文件内容为真实数据，可直接被 Cockpit Tools 或本接口的 /v1/admin/keys/import-json 再导入。"
+        },
+        {
+          "id": "pool-more-groups",
+          "label": "分组管理弹窗（创建/重命名/删除分组）",
+          "area": "更多菜单",
+          "reuse": "common",
+          "contractPage": "号池/网关",
+          "endpoints": [
+            "GET /v1/admin/groups",
+            "POST /v1/admin/groups",
+            "PATCH /v1/admin/groups/:name",
+            "DELETE /v1/admin/groups/:name"
+          ],
+          "behavior": "打开时 GET groups；创建/重命名/删除均返回最新 groups（重命名同步更新账号与网关密钥的 accountGroup 绑定），前端刷新列表和下拉选项。",
+          "acceptance": "分组变更持久化并级联到账号/密钥；重名/非法名返回 400 可读错误；删除后引用密钥按 defined:false 仍可见。"
+        },
+        {
+          "id": "pool-more-sync-agents",
+          "label": "同步云端智能体弹窗（名称/描述/升级或新建/设为默认/高级系统提示词）",
+          "area": "更多菜单/批量栏",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/sync-agents"
+          ],
+          "behavior": "范围为勾选 > 当前筛选 > 全部可用 OAuth 账号；按 5 个一批 POST，前端展示进度并可停止后续批次；响应含 total/upgraded/created/unchanged/failedCount/results/keyPool，setAsDefault 为真时更新账号 chatAgentId 并刷新热会话。",
+          "acceptance": "仅在项目支持云端 Agent 时返回真实结果；不支持时明确报错不伪造；部分失败如实返回 failedCount。"
+        },
+        {
+          "id": "pool-more-recheck",
+          "label": "重测异常凭证（勾选>筛选>异常范围；按 5 个一批）",
+          "area": "更多菜单/批量栏",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/batch",
+            "POST /v1/admin/keys/:slotId/recheck"
+          ],
+          "behavior": "批量重测清除冷却/尝试恢复并重新拉取额度或探活，返回 okCount/failedCount/reports/keyPool/groups；单条 recheck 返回 {recovered,slot,...}。",
+          "acceptance": "真实检测上游/本地状态并更新账号启停与冷却；失败项如实计数。"
+        },
+        {
+          "id": "pool-more-clear-sessions",
+          "label": "清理云端会话（勾选>筛选>全部可清理账号；按 5 个一批）",
+          "area": "更多菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/clear-cloud-sessions"
+          ],
+          "behavior": "对每个账号清理云端历史会话/回收站并重置任务流线程；返回 totalDeleted/totalPurged/okCount/partialCount/failedCount/results/keyPool，可中途停止后续批次。",
+          "acceptance": "调用实际云端清理能力并更新 keyPool 的 cloudSessionCount；不支持时返回可读错误。"
+        },
+        {
+          "id": "pool-more-purge-suspended",
+          "label": "清理冻结凭证 (N)（一键移除风控冻结账号）",
+          "area": "更多菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/batch"
+          ],
+          "behavior": "按钮数字为真实冻结数量，无冻结时禁用；确认后批量删除并返回 affected/keyPool/groups。",
+          "acceptance": "仅删除被分类为冻结的账号；结果计数真实。"
+        },
+        {
+          "id": "pool-bulk-enable-disable-delete",
+          "label": "勾选/全选 → 启用 / 停用 / 删除 / 取消选择",
+          "area": "批量栏",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/batch"
+          ],
+          "behavior": "勾选后切换到批量栏；启用/停用/删除均二次确认后 POST，启用后自动同步额度，停用/删除后重新加载；返回 affected/groups/keyPool。",
+          "acceptance": "批量操作持久化并真实影响调度；删除不可恢复需确认。"
+        },
+        {
+          "id": "pool-bulk-group",
+          "label": "分配分组（选择已有/未分组/新建分组并分配）",
+          "area": "批量栏/分组弹窗",
+          "reuse": "common",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/batch"
+          ],
+          "behavior": "选择目标分组或输入新名称；后端创建/规范化新分组并批量更新账号 group，返回 affected/groups/keyPool；选择未分组传 group:null。",
+          "acceptance": "分组写入并持久化，账号列表分组列/筛选立即更新；新分组出现在分组列表。"
+        },
+        {
+          "id": "pool-bulk-proxy",
+          "label": "设置代理（单代理统一 / 多行轮询 / 清空为直连）",
+          "area": "批量栏/代理弹窗",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "POST /v1/admin/keys/batch"
+          ],
+          "behavior": "解析每行代理；支持 http/https/socks5/socks5h 及 ip:port 等简写，direct/直连/空串清除该账号独立代理并跟随设置页全局出口代理；按轮询分配给目标账号；后端逐条校验、持久化、返回 {ok,affected,changed,groups,keyPool} 并重建预热池。",
+          "acceptance": "非法代理 400 且不部分生效；变更真实作用于账号出站连接；清空独立代理后 maskedProxy 消失并回落到全局出口代理。"
+        },
+        {
+          "id": "pool-row-toggle",
+          "label": "账号启停开关",
+          "area": "行内操作",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "PATCH /v1/admin/keys/:slotId"
+          ],
+          "behavior": "切换后 PATCH；启用时立即刷新该账号额度，停用时关闭其热会话并更新调度；失败回滚并刷新。",
+          "acceptance": "状态持久化；启用/停用立即生效；响应含 groups/keyPool。"
+        },
+        {
+          "id": "pool-row-group",
+          "label": "账号分组标签 / + 号 → 设置账号分组",
+          "area": "行内操作",
+          "reuse": "common",
+          "contractPage": "号池",
+          "endpoints": [
+            "PATCH /v1/admin/keys/:slotId"
+          ],
+          "behavior": "选择/新建分组后 PATCH；null 移回全局池；返回 groups/keyPool。",
+          "acceptance": "分组持久化并级联刷新筛选与密钥分组统计。"
+        },
+        {
+          "id": "pool-row-label",
+          "label": "编辑备注",
+          "area": "管理菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "PATCH /v1/admin/keys/:slotId"
+          ],
+          "behavior": "输入备注并保存，PATCH 后刷新号池显示；空值清除自定义备注。",
+          "acceptance": "备注持久化并在号池/日志账号显示中生效。"
+        },
+        {
+          "id": "pool-row-proxy",
+          "label": "配置出口代理（独立代理，优先于设置页全局代理；留空清除=跟随全局）",
+          "area": "管理菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "PATCH /v1/admin/keys/:slotId"
+          ],
+          "behavior": "后端校验代理格式（非法 400 invalid_proxy_url），保存到该 slot、返回 maskedProxy（凭据打码），淘汰该账号亲和/预热/待命缓存并重建；该凭证后续所有上游请求（推理 WS/HTTP、OAuth 刷新、额度/会话/Agent/附件）都必须经该代理，其他账号不受影响；留空清除该账号独立代理，随后跟随设置页全局出口代理（egressProxyMode=system 走系统环境代理，manual 走手动 URL，manual 空 URL 直连）。",
+          "acceptance": "配置后真实网络流量经代理，刷新页面后 maskedProxy 保留；清空后变为跟随全局出口代理（不再固定直连）；禁止只做展示。"
+        },
+        {
+          "id": "pool-row-agent",
+          "label": "绑定自定义智能体弹窗（拉取 Agent 列表/点击绑定/自动查找创建/编辑并发布/手动输入或清空）",
+          "area": "管理菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "GET /v1/admin/keys/:slotId/agents",
+            "PATCH /v1/admin/keys/:slotId",
+            "POST /v1/admin/keys/:slotId/agents/ensure",
+            "POST /v1/admin/keys/:slotId/agents/update"
+          ],
+          "behavior": "打开时 GET agents 返回 {boundAgentId,agents}；点击卡片/手动保存 PATCH chatAgentId 并刷新热会话；自动查找/创建调用 ensure 返回 chatAgentId/action/agents；编辑保存调用 update 并热发布到上游 Agent。",
+          "acceptance": "绑定与更新真实写入项目上游/本地 Agent 配置；清空恢复默认；不支持 Agent 的项目接口返回可读错误，不伪造列表。"
+        },
+        {
+          "id": "pool-row-clear-cooldown",
+          "label": "立即解封冷却（仅冷却账号显示）",
+          "area": "管理菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "PATCH /v1/admin/keys/:slotId"
+          ],
+          "behavior": "清除账号本地冷却计时与连续失败计数并立即恢复调度。",
+          "acceptance": "cooldownRemainingMs 归零，账号恢复可用状态。"
+        },
+        {
+          "id": "pool-row-delete",
+          "label": "移除凭证 / 删除冻结凭证",
+          "area": "管理菜单",
+          "reuse": "adapter",
+          "contractPage": "号池",
+          "endpoints": [
+            "DELETE /v1/admin/keys/:slotId"
+          ],
+          "behavior": "二次确认后 DELETE 并从号池移除，返回 groups/keyPool。",
+          "acceptance": "删除持久化，相关密钥分组统计更新。"
+        }
+      ]
+    },
+    {
+      "id": "logs",
+      "label": "日志",
+      "hash": "#/logs",
+      "hashAliases": [],
+      "tab": "logs",
+      "module": "generic-backend/lib/pages/logs.mjs",
+      "hint": "1s 轮询/暂停/手动刷新/清空、状态筛选 chips、账号筛选、搜索、重置、聚合视图、点击行诊断抽屉",
+      "order": 3,
+      "endpointCount": 3,
+      "interactionCount": 3,
+      "endpoints": [
+        {
+          "id": "logs-list",
+          "method": "GET",
+          "path": "/v1/admin/logs",
+          "probe": true,
+          "contractPage": "日志/总览",
+          "primary": "logs",
+          "sharedWith": [
+            "overview"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "logs": {
+              "$items": {
+                "id": "string",
+                "startedAt": "string",
+                "status": "string",
+                "httpStatus": "number",
+                "protocol": "string",
+                "stream": "boolean",
+                "requestedModel": "string",
+                "ttftMs": "number|null",
+                "durationMs": "number|null",
+                "toolCount": "number|null",
+                "emittedToolCallsCount": "number",
+                "hasThinking": "boolean",
+                "upstreamSentChars": "number",
+                "transcriptTotalChars": "number",
+                "outputChars": "number"
+              }
+            }
+          }
+        },
+        {
+          "id": "logs-detail",
+          "method": "GET",
+          "path": "/v1/admin/logs/:id",
+          "probe": false,
+          "contractPage": "日志/总览",
+          "primary": "logs",
+          "sharedWith": [
+            "overview"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "id": "string",
+            "startedAt": "string",
+            "status": "string",
+            "messageCount": "number",
+            "imageCount": "number|null",
+            "toolNames": "array|null",
+            "fingerprint": {
+              "conversation?": "string",
+              "priorPrefix?": "string",
+              "currentPrefix?": "string"
+            },
+            "attempts?": {
+              "$items": {
+                "outcome": "string",
+                "offsetMs": "number",
+                "account?": "string",
+                "execMode?": "string",
+                "errorKind?": "string",
+                "durationMs?": "number"
+              }
+            },
+            "errorMessage?": "string",
+            "stopReason?": "string",
+            "httpStatus?": "number",
+            "protocol?": "string",
+            "stream?": "boolean",
+            "requestedModel?": "string",
+            "ttftMs?": "number|null",
+            "durationMs?": "number|null",
+            "toolCount?": "number|null",
+            "emittedToolCallsCount?": "number",
+            "hasThinking?": "boolean",
+            "upstreamSentChars?": "number",
+            "transcriptTotalChars?": "number",
+            "outputChars?": "number",
+            "clientKeyId?": "string",
+            "clientKeyName?": "string",
+            "clientIp?": "string",
+            "userAgent?": "string",
+            "client?": "string",
+            "slotId?": "string",
+            "accountLabel?": "string",
+            "accountGroup?": "string",
+            "maskedKey?": "string",
+            "execMode?": "string",
+            "usedProxy?": "boolean",
+            "toolBridge?": "string",
+            "agentMode?": "string",
+            "thinkingEffort?": "string",
+            "metrics?": "object"
+          }
+        },
+        {
+          "id": "logs-clear",
+          "method": "POST",
+          "path": "/v1/admin/logs/clear",
+          "probe": false,
+          "contractPage": "日志",
+          "primary": "logs",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean"
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "id": "global-trace-drawer",
+          "label": "点击日志/最近请求行 → 抽屉详情（上一条/下一条/刷新/复制诊断/关闭）",
+          "area": "请求诊断抽屉",
+          "reuse": "common",
+          "contractPage": "全局/总览/日志",
+          "endpoints": [
+            "GET /v1/admin/logs/:id"
+          ],
+          "behavior": "按 req_<hex> 读取详情（摘要 + messageCount/imageCount/toolNames/fingerprint/attempts/errorMessage/metrics 等），缺失返回 404；刷新重新 GET，上下条在本地过滤后的日志列表切换。",
+          "acceptance": "点击行发送真实 GET 并渲染详情；错误显示可读消息，不静默空内容。"
+        },
+        {
+          "id": "logs-poll",
+          "label": "进入日志页 1s 轮询 GET /v1/admin/logs；实时日志按钮暂停/恢复轮询；手动刷新，清空日志",
+          "area": "实时日志",
+          "reuse": "common",
+          "contractPage": "日志",
+          "endpoints": [
+            "GET /v1/admin/logs",
+            "POST /v1/admin/logs/clear"
+          ],
+          "behavior": "GET 返回最新 ≤200 条摘要并按时间倒序全量渲染；页面隐藏时暂停；清空先确认再 POST /logs/clear 并重新拉取。",
+          "acceptance": "日志 1s 实时更新、全量渲染不折叠；清空真实清空内存日志。"
+        },
+        {
+          "id": "logs-filters",
+          "label": "快捷状态 chips（全部/生成中/报错/断连499/自愈/工具/思考）+ 账号筛选 + 搜索 + 重置 + 聚合视图",
+          "area": "日志筛选",
+          "reuse": "common",
+          "contractPage": "日志",
+          "endpoints": [],
+          "behavior": "筛选完全基于已获取的日志列表与日志字段（status/httpStatus/emittedToolCallsCount/execMode/hasThinking/recoveryEvents/accountFailoverCount 等）；搜索覆盖模型/IP/错误/客户端/会话指纹 #hash。",
+          "acceptance": "筛选结果与 chips 计数一致，重置恢复全量。"
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "label": "模型",
+      "hash": "#/models",
+      "hashAliases": [],
+      "tab": "models",
+      "module": "generic-backend/lib/pages/models.mjs",
+      "hint": "目录加载/刷新(/api/models/sync)、单模型启停/全部启用/勾选启用·禁用·白名单、搜索、全选、别名折叠",
+      "order": 4,
+      "endpointCount": 3,
+      "interactionCount": 2,
+      "endpoints": [
+        {
+          "id": "models-get",
+          "method": "GET",
+          "path": "/v1/admin/models",
+          "probe": true,
+          "contractPage": "模型",
+          "primary": "models",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "models": {
+              "$items": {
+                "id": "string",
+                "callId?": "string",
+                "rate?": "string",
+                "displayName": "string",
+                "enabled": "boolean",
+                "pool": "string",
+                "activity?": "string",
+                "activityTone?": "string",
+                "role?": "string",
+                "context?": "string",
+                "maxOutput?": "string",
+                "parameters?": "array",
+                "parameterSpecs?": "array",
+                "efforts?": "array",
+                "defaultEffort?": "string"
+              }
+            },
+            "disabledModels": {
+              "$items": "string"
+            }
+          }
+        },
+        {
+          "id": "models-batch",
+          "method": "POST",
+          "path": "/v1/admin/models/batch",
+          "probe": false,
+          "contractPage": "模型",
+          "primary": "models",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean"
+          }
+        },
+        {
+          "id": "models-sync",
+          "method": "POST",
+          "path": "/api/models/sync",
+          "probe": false,
+          "contractPage": "模型",
+          "primary": "models",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok?": "boolean",
+            "models?": "number",
+            "warnings?": "array"
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "id": "models-catalog",
+          "label": "模型页加载/刷新目录；网关页测试模型下拉同步",
+          "area": "模型目录",
+          "reuse": "adapter",
+          "contractPage": "模型",
+          "endpoints": [
+            "GET /v1/admin/models"
+          ],
+          "behavior": "返回 {models:[{id,displayName,enabled,pool,parameters,parameterSpecs}],disabledModels}；刷新按钮重新 GET 并更新表格与测试下拉。",
+          "acceptance": "目录来自项目真实可用模型源；空目录有明确空态。"
+        },
+        {
+          "id": "models-toggle-batch",
+          "label": "单模型启停开关 / 全部启用 / 勾选后启用、禁用、设为白名单 / 搜索 / 全选 / 取消选择 / 别名折叠",
+          "area": "模型权限",
+          "reuse": "common",
+          "contractPage": "模型",
+          "endpoints": [
+            "POST /v1/admin/models/batch"
+          ],
+          "behavior": "单模型开关提交 enable/disable [id]；批量提交所选列表；全部启用提交 enable_all；设为白名单提交 set_only_enabled 且 models=勾选集合；写后重新 GET 目录。",
+          "acceptance": "权限持久化并在实际请求准入时拒绝未启用模型；白名单仅保留勾选模型启用。"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "label": "网关",
+      "hash": "#/gateway",
+      "hashAliases": [
+        "#/clientkeys"
+      ],
+      "tab": "clientkeys",
+      "module": "generic-backend/lib/pages/gateway.mjs",
+      "hint": "创建/编辑密钥、复制明文(reveal)、启停、重置次数、删除、清理过期、批量启停删、接入示例、在线测试 playground",
+      "order": 5,
+      "endpointCount": 11,
+      "interactionCount": 5,
+      "endpoints": [
+        {
+          "id": "client-keys-get",
+          "method": "GET",
+          "path": "/v1/admin/client-keys",
+          "probe": true,
+          "contractPage": "网关",
+          "primary": "gateway",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "clientKeys": {
+              "$items": {
+                "id": "string",
+                "name": "string",
+                "maskedToken": "string",
+                "enabled": "boolean",
+                "allowAllModels": "boolean",
+                "allowedModels": {
+                  "$items": "string"
+                },
+                "accountGroup": "string|null",
+                "maxRequests": "number|null",
+                "maxConcurrent": "number|null",
+                "perIpMaxConcurrent": "number|null",
+                "expiresAt": "string|null",
+                "isExpired": "boolean",
+                "isQuotaExhausted": "boolean",
+                "createdAt": "string",
+                "source": "string",
+                "stats": {
+                  "requests": "number",
+                  "inputTokens": "number",
+                  "outputTokens": "number"
+                }
+              }
+            },
+            "groups": {
+              "$items": {
+                "name": "string",
+                "defined": "boolean",
+                "totalAccounts": "number",
+                "enabledAccounts": "number",
+                "healthyAccounts": "number",
+                "boundKeys": "number"
+              }
+            }
+          }
+        },
+        {
+          "id": "client-keys-create",
+          "method": "POST",
+          "path": "/v1/admin/client-keys",
+          "probe": false,
+          "contractPage": "网关",
+          "primary": "gateway",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "key": {
+              "id": "string",
+              "name": "string",
+              "maskedToken": "string",
+              "enabled": "boolean"
+            },
+            "rawToken": "string",
+            "clientKeys": "array",
+            "groups": "array"
+          }
+        },
+        {
+          "id": "client-keys-reveal",
+          "method": "GET",
+          "path": "/v1/admin/client-keys/:id/reveal",
+          "probe": false,
+          "contractPage": "网关",
+          "primary": "gateway",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "token": "string"
+          }
+        },
+        {
+          "id": "client-keys-patch",
+          "method": "PATCH",
+          "path": "/v1/admin/client-keys/:id",
+          "probe": false,
+          "contractPage": "网关",
+          "primary": "gateway",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "key": "object",
+            "clientKeys": "array",
+            "groups": "array"
+          }
+        },
+        {
+          "id": "client-keys-delete",
+          "method": "DELETE",
+          "path": "/v1/admin/client-keys/:id",
+          "probe": false,
+          "contractPage": "网关",
+          "primary": "gateway",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "source": "string",
+            "clientKeys": "array",
+            "groups": "array"
+          }
+        },
+        {
+          "id": "client-keys-batch",
+          "method": "POST",
+          "path": "/v1/admin/client-keys/batch",
+          "probe": false,
+          "contractPage": "网关",
+          "primary": "gateway",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "action": "string",
+            "affectedCount": "number",
+            "envDeletedCount": "number",
+            "clientKeys": "array",
+            "groups": "array"
+          }
+        },
+        {
+          "id": "client-keys-purge-expired",
+          "method": "POST",
+          "path": "/v1/admin/client-keys/purge-expired",
+          "probe": false,
+          "contractPage": "网关",
+          "primary": "gateway",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "purgedCount": "number",
+            "remainingCount": "number",
+            "clientKeys": "array",
+            "groups": "array"
+          }
+        },
+        {
+          "id": "groups-get",
+          "method": "GET",
+          "path": "/v1/admin/groups",
+          "probe": true,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "groups": {
+              "$items": {
+                "name": "string",
+                "defined": "boolean",
+                "totalAccounts": "number",
+                "enabledAccounts": "number",
+                "healthyAccounts": "number",
+                "boundKeys": "number"
+              }
+            }
+          }
+        },
+        {
+          "id": "groups-create",
+          "method": "POST",
+          "path": "/v1/admin/groups",
+          "probe": false,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "name": "string",
+            "groups": "array"
+          }
+        },
+        {
+          "id": "groups-rename",
+          "method": "PATCH",
+          "path": "/v1/admin/groups/:name",
+          "probe": false,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "oldName": "string",
+            "newName": "string",
+            "updatedKeys": "number",
+            "groups": "array",
+            "keyPool": "array",
+            "clientKeys": "array"
+          }
+        },
+        {
+          "id": "groups-delete",
+          "method": "DELETE",
+          "path": "/v1/admin/groups/:name",
+          "probe": false,
+          "contractPage": "号池/网关",
+          "primary": "pool",
+          "sharedWith": [
+            "gateway"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "groups": "array",
+            "keyPool": "array"
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "id": "pool-more-groups",
+          "label": "分组管理弹窗（创建/重命名/删除分组）",
+          "area": "更多菜单",
+          "reuse": "common",
+          "contractPage": "号池/网关",
+          "endpoints": [
+            "GET /v1/admin/groups",
+            "POST /v1/admin/groups",
+            "PATCH /v1/admin/groups/:name",
+            "DELETE /v1/admin/groups/:name"
+          ],
+          "behavior": "打开时 GET groups；创建/重命名/删除均返回最新 groups（重命名同步更新账号与网关密钥的 accountGroup 绑定），前端刷新列表和下拉选项。",
+          "acceptance": "分组变更持久化并级联到账号/密钥；重名/非法名返回 400 可读错误；删除后引用密钥按 defined:false 仍可见。"
+        },
+        {
+          "id": "gateway-keys-crud",
+          "label": "创建网关密钥 / 编辑密钥（预设、名称、自定义 Token、单 IP 并发、总并发、有效期、分组、模型白名单）",
+          "area": "网关密钥管理",
+          "reuse": "common",
+          "contractPage": "网关",
+          "endpoints": [
+            "GET /v1/admin/client-keys",
+            "POST /v1/admin/client-keys",
+            "PATCH /v1/admin/client-keys/:id"
+          ],
+          "behavior": "创建返回 {ok,key,rawToken,clientKeys,groups}，rawToken 仅创建时返回并自动填入接入示例；编辑 PATCH 返回最新 key/clientKeys/groups；自定义白名单至少选 1 模型；有效期转 ISO。",
+          "acceptance": "密钥真实生效：外部请求携带 Token 可调网关，白名单/并发/有效期/分组限制实际执行；重置次数/删除/启停同步持久化。"
+        },
+        {
+          "id": "gateway-keys-row-ops",
+          "label": "点击 Token 或“接入”回显示例 / 复制完整 Token / 启停开关 / 重置次数 / 编辑 / 删除 / 清理过期密钥",
+          "area": "行内操作",
+          "reuse": "common",
+          "contractPage": "网关",
+          "endpoints": [
+            "GET /v1/admin/client-keys/:id/reveal",
+            "PATCH /v1/admin/client-keys/:id",
+            "DELETE /v1/admin/client-keys/:id",
+            "POST /v1/admin/client-keys/purge-expired"
+          ],
+          "behavior": "reveal 返回真实明文 token；复制优先剪贴板失败回退弹窗；PATCH 支持 enabled、resetRequests:true；DELETE 返回 source 与最新列表；purge-expired 清理全部已过期密钥返回 purgedCount。",
+          "acceptance": "明文仅管理员接口可读；删除/重置/启停真实生效。"
+        },
+        {
+          "id": "gateway-keys-batch",
+          "label": "搜索 / 分组 / 状态 / 排序 / 重置 / 全选 / 批量启用、停用、删除",
+          "area": "批量/筛选",
+          "reuse": "common",
+          "contractPage": "网关",
+          "endpoints": [
+            "POST /v1/admin/client-keys/batch"
+          ],
+          "behavior": "筛选本地执行；批量确认后 POST 返回 affectedCount/clientKeys/groups。",
+          "acceptance": "只影响所选密钥；affectedCount 真实反映变化数。"
+        },
+        {
+          "id": "gateway-connect-playground",
+          "label": "一键分享 / OpenAI 接入 / Anthropic 接入 / 在线测试 四个 tab；复制代码；发送测试",
+          "area": "快捷接入与测试",
+          "reuse": "adapter",
+          "contractPage": "网关",
+          "endpoints": [
+            "GET /v1/admin/client-keys/:id/reveal",
+            "GET /v1/admin/models",
+            "POST /v1/admin/playground"
+          ],
+          "behavior": "选择密钥后 reveal 真实 token 拼出 baseURL/OpenAI/Anthropic 示例；在线测试用 /v1/admin/models 启用模型下拉，POST playground 调项目推理入口并渲染 choices[0].message.content/reasoning_content、usage、system_fingerprint、耗时。",
+          "acceptance": "示例中的 URL 和 Token 为当前真实地址/密钥；测试请求真实经过网关上游并返回结果或可读错误。"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "设置",
+      "order": 6,
+      "hash": "#/settings",
+      "hashAliases": [
+        "#/routing"
+      ],
+      "tab": "routing",
+      "module": "generic-backend/lib/pages/settings.mjs",
+      "hint": "第一分组客户端契约(/api/client-drift*)、第二分组出口代理与设置保存、代理订阅全套、计划任务 schedule/run、版本弹窗与自更新(项目不支持时返回 501 可读说明)",
+      "endpointCount": 22,
+      "interactionCount": 5,
+      "endpoints": [
+        {
+          "id": "settings-get",
+          "method": "GET",
+          "path": "/v1/admin/settings",
+          "probe": true,
+          "contractPage": "设置/号池",
+          "primary": "settings",
+          "sharedWith": [
+            "pool"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "settings": {
+              "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\"（兼容旧别名 credits→quota-first、lru→round-robin）",
+              "maxInflightPerSlot": "number",
+              "egressProxyMode": "\"system\"|\"manual\"",
+              "egressProxyUrl": "string",
+              "sessionAffinityEnabled?": "boolean",
+              "sessionAffinityTtlSeconds?": "number",
+              "autoDisableExhaustedKeys?": "boolean",
+              "incognitoMode?": "boolean",
+              "taskLaneEnabled?": "boolean",
+              "taskLaneStateful?": "boolean",
+              "autoEnsureCodingAgent?": "boolean",
+              "zcodeAutoTrimOnFilter?": "boolean",
+              "customAgentPrompt?": "string",
+              "customAgentPromptBaseHash?": "string",
+              "defaultCustomAgentPrompt?": "string",
+              "defaultCustomAgentPromptHash?": "string",
+              "taskLaneAnchorPrompt?": "string",
+              "taskLaneAnchorPromptBaseHash?": "string",
+              "defaultTaskLaneAnchorPrompt?": "string",
+              "defaultTaskLaneAnchorPromptHash?": "string",
+              "taskLaneToolSpecEvery?": "number",
+              "proactiveWorkspaceTools?": "boolean",
+              "toolBridgeExtraNote?": "string",
+              "toolBridgeMode?": "string",
+              "replyPreference?": "string",
+              "sanitizeClientSystemPrompt?": "string",
+              "showRoutedModelInThinking?": "string"
+            }
+          }
+        },
+        {
+          "id": "settings-post",
+          "method": "POST",
+          "path": "/v1/admin/settings",
+          "probe": false,
+          "contractPage": "设置/号池",
+          "primary": "settings",
+          "sharedWith": [
+            "pool"
+          ],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "settings": "object"
+          }
+        },
+        {
+          "id": "prompts",
+          "method": "GET",
+          "path": "/v1/admin/prompts",
+          "probe": true,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "totalCount": "number",
+            "items": {
+              "$items": {
+                "id": "string",
+                "titleZh": "string",
+                "titleEn": "string",
+                "descZh": "string",
+                "descEn": "string",
+                "category": "string",
+                "text": "string",
+                "bytes?": "number",
+                "customized?": "boolean",
+                "hasDefaultUpdate?": "boolean",
+                "editorMode?": "string",
+                "envKey?": "string"
+              }
+            }
+          }
+        },
+        {
+          "id": "affinity-clear",
+          "method": "POST",
+          "path": "/v1/admin/affinity/clear",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean"
+          }
+        },
+        {
+          "id": "playground",
+          "method": "POST",
+          "path": "/v1/admin/playground",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "choices": {
+              "$items": {
+                "message": {
+                  "content?": "string",
+                  "reasoning_content?": "string"
+                }
+              }
+            },
+            "model?": "string",
+            "usage?": "object",
+            "system_fingerprint?": "string"
+          }
+        },
+        {
+          "id": "version-get",
+          "method": "GET",
+          "path": "/v1/admin/version",
+          "probe": true,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "currentVersion": "string",
+            "latestVersion?": "string",
+            "hasUpdate": "boolean",
+            "releaseNotes?": "string",
+            "releaseUrl?": "string",
+            "repo?": "string",
+            "selfUpdate?": {
+              "enabled": "boolean",
+              "canApply": "boolean",
+              "canRollback": "boolean",
+              "builtinVersion?": "string",
+              "currentVersion?": "string",
+              "reason?": "string",
+              "supervised?": "boolean"
+            },
+            "updateInProgress?": "boolean"
+          }
+        },
+        {
+          "id": "update-apply",
+          "method": "POST",
+          "path": "/v1/admin/update/apply",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok?": "boolean",
+            "installedVersion?": "string",
+            "targetVersion?": "string",
+            "willRestart?": "boolean"
+          }
+        },
+        {
+          "id": "update-rollback",
+          "method": "POST",
+          "path": "/v1/admin/update/rollback",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok?": "boolean",
+            "installedVersion?": "string",
+            "targetVersion?": "string",
+            "willRestart?": "boolean"
+          }
+        },
+        {
+          "id": "proxy-subscriptions-list",
+          "method": "GET",
+          "path": "/v1/admin/proxy/subscriptions",
+          "probe": true,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscriptions": {
+              "$items": {
+                "id": "string",
+                "name": "string",
+                "maskedUrl": "string",
+                "nodeCount": "number",
+                "healthyCount": "number",
+                "unhealthyCount": "number",
+                "unprobedCount": "number",
+                "skippedCount": "number",
+                "nodes": {
+                  "$items": {
+                    "id": "string",
+                    "name": "string",
+                    "protocol": "string",
+                    "host": "string",
+                    "port": "number",
+                    "maskedUrl": "string",
+                    "healthy?": "boolean",
+                    "latencyMs?": "number",
+                    "checkedAt?": "string",
+                    "healthError?": "string"
+                  }
+                },
+                "skipped": "array",
+                "createdAt": "string",
+                "updatedAt": "string",
+                "lastProbedAt?": "string",
+                "lastError?": "string"
+              }
+            }
+          }
+        },
+        {
+          "id": "proxy-subscriptions-create",
+          "method": "POST",
+          "path": "/v1/admin/proxy/subscriptions",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscription": {
+              "id": "string",
+              "name": "string",
+              "maskedUrl": "string",
+              "nodeCount": "number",
+              "healthyCount": "number",
+              "unhealthyCount": "number",
+              "unprobedCount": "number",
+              "skippedCount": "number",
+              "nodes": {
+                "$items": {
+                  "id": "string",
+                  "name": "string",
+                  "protocol": "string",
+                  "host": "string",
+                  "port": "number",
+                  "maskedUrl": "string",
+                  "healthy?": "boolean",
+                  "latencyMs?": "number",
+                  "checkedAt?": "string",
+                  "healthError?": "string"
+                }
+              },
+              "skipped": "array",
+              "createdAt": "string",
+              "updatedAt": "string",
+              "lastProbedAt?": "string",
+              "lastError?": "string"
+            },
+            "subscriptions": "array"
+          }
+        },
+        {
+          "id": "proxy-subscriptions-update",
+          "method": "PATCH",
+          "path": "/v1/admin/proxy/subscriptions/:id",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscription": {
+              "id": "string",
+              "name": "string",
+              "maskedUrl": "string",
+              "nodeCount": "number",
+              "healthyCount": "number",
+              "unhealthyCount": "number",
+              "unprobedCount": "number",
+              "skippedCount": "number",
+              "nodes": {
+                "$items": {
+                  "id": "string",
+                  "name": "string",
+                  "protocol": "string",
+                  "host": "string",
+                  "port": "number",
+                  "maskedUrl": "string",
+                  "healthy?": "boolean",
+                  "latencyMs?": "number",
+                  "checkedAt?": "string",
+                  "healthError?": "string"
+                }
+              },
+              "skipped": "array",
+              "createdAt": "string",
+              "updatedAt": "string",
+              "lastProbedAt?": "string",
+              "lastError?": "string"
+            },
+            "subscriptions": "array"
+          }
+        },
+        {
+          "id": "proxy-subscriptions-delete",
+          "method": "DELETE",
+          "path": "/v1/admin/proxy/subscriptions/:id",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscriptions": "array"
+          }
+        },
+        {
+          "id": "proxy-subscriptions-refresh",
+          "method": "POST",
+          "path": "/v1/admin/proxy/subscriptions/:id/refresh",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscription": {
+              "id": "string",
+              "name": "string",
+              "maskedUrl": "string",
+              "nodeCount": "number",
+              "healthyCount": "number",
+              "unhealthyCount": "number",
+              "unprobedCount": "number",
+              "skippedCount": "number",
+              "nodes": {
+                "$items": {
+                  "id": "string",
+                  "name": "string",
+                  "protocol": "string",
+                  "host": "string",
+                  "port": "number",
+                  "maskedUrl": "string",
+                  "healthy?": "boolean",
+                  "latencyMs?": "number",
+                  "checkedAt?": "string",
+                  "healthError?": "string"
+                }
+              },
+              "skipped": "array",
+              "createdAt": "string",
+              "updatedAt": "string",
+              "lastProbedAt?": "string",
+              "lastError?": "string"
+            },
+            "subscriptions": "array"
+          }
+        },
+        {
+          "id": "proxy-subscriptions-apply",
+          "method": "POST",
+          "path": "/v1/admin/proxy/subscriptions/:id/apply",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscriptionId": "string",
+            "scope": "string",
+            "affected": "number",
+            "changed": "number",
+            "nodeCount": "number",
+            "unhealthySkipped": "number",
+            "maxPerNode": "number",
+            "maxAccounts": "number",
+            "requestedTargets": "number",
+            "unassigned": "number",
+            "assignments": {
+              "$items": {
+                "slotId": "string",
+                "label": "string",
+                "nodeId": "string",
+                "nodeName": "string",
+                "maskedProxy": "string",
+                "changed": "boolean"
+              }
+            },
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "proxy-subscriptions-probe",
+          "method": "POST",
+          "path": "/v1/admin/proxy/subscriptions/:id/probe",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscription": {
+              "id": "string",
+              "name": "string",
+              "maskedUrl": "string",
+              "nodeCount": "number",
+              "healthyCount": "number",
+              "unhealthyCount": "number",
+              "unprobedCount": "number",
+              "skippedCount": "number",
+              "nodes": {
+                "$items": {
+                  "id": "string",
+                  "name": "string",
+                  "protocol": "string",
+                  "host": "string",
+                  "port": "number",
+                  "maskedUrl": "string",
+                  "healthy?": "boolean",
+                  "latencyMs?": "number",
+                  "checkedAt?": "string",
+                  "healthError?": "string"
+                }
+              },
+              "skipped": "array",
+              "createdAt": "string",
+              "updatedAt": "string",
+              "lastProbedAt?": "string",
+              "lastError?": "string"
+            },
+            "subscriptions": "array"
+          }
+        },
+        {
+          "id": "proxy-subscriptions-clear",
+          "method": "POST",
+          "path": "/v1/admin/proxy/subscriptions/:id/clear",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "subscriptionId": "string",
+            "affected": "number",
+            "cleared": "number",
+            "assignments": {
+              "$items": {
+                "slotId": "string",
+                "label": "string",
+                "previousMaskedProxy": "string"
+              }
+            },
+            "groups": "array",
+            "keyPool": "array"
+          }
+        },
+        {
+          "id": "tasks-schedule-get",
+          "method": "GET",
+          "path": "/v1/admin/tasks/schedule",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "tasks": "array",
+            "scheduler": {
+              "enabled": "boolean",
+              "running": "boolean",
+              "last_tick": "string",
+              "last_error": "string",
+              "updatedAt?": "string"
+            }
+          }
+        },
+        {
+          "id": "tasks-schedule-post",
+          "method": "POST",
+          "path": "/v1/admin/tasks/schedule",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+          "responseShape": {
+            "ok": "boolean",
+            "tasks": "array",
+            "scheduler": "object"
+          }
+        },
+        {
+          "id": "tasks-run",
+          "method": "POST",
+          "path": "/v1/admin/tasks/run",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "adapter",
+          "owner": "内置适配桥（buddy-switch/magpie/cockpit）或项目 project-adapter.mjs 微调；proxy 模式透传原生",
+          "responseShape": {
+            "ok": "boolean",
+            "summary": "any"
+          }
+        },
+        {
+          "id": "client-drift-get",
+          "method": "GET",
+          "path": "/api/client-drift",
+          "probe": true,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "server.mjs + generic-backend/lib/client-contract.mjs（三模式统一，proxy 优先透传原生）",
+          "responseShape": {
+            "ok": "boolean",
+            "level": "string",
+            "badge_level": "string",
+            "badge_text": "string",
+            "consistent": "boolean",
+            "has_newer_client": "boolean",
+            "headline": "string",
+            "checked_at": "string",
+            "reasons": {
+              "$items": "string"
+            },
+            "items": {
+              "$items": {
+                "key": "string",
+                "level": "string",
+                "title": "string",
+                "detail": "string",
+                "action": "string"
+              }
+            },
+            "snapshot": "object|null",
+            "baseline": {
+              "version": "string",
+              "upstream": "string",
+              "updated_at": "string"
+            },
+            "remote?": "object|null"
+          }
+        },
+        {
+          "id": "client-drift-recheck",
+          "method": "POST",
+          "path": "/api/client-drift/recheck",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "server.mjs + generic-backend/lib/client-contract.mjs（三模式统一，proxy 优先透传原生）",
+          "responseShape": {
+            "ok": "boolean",
+            "level": "string",
+            "badge_level": "string",
+            "badge_text": "string",
+            "consistent": "boolean",
+            "has_newer_client": "boolean",
+            "headline": "string",
+            "checked_at": "string",
+            "reasons": {
+              "$items": "string"
+            },
+            "items": {
+              "$items": {
+                "key": "string",
+                "level": "string",
+                "title": "string",
+                "detail": "string",
+                "action": "string"
+              }
+            },
+            "snapshot": "object|null",
+            "baseline": {
+              "version": "string",
+              "upstream": "string",
+              "updated_at": "string"
+            },
+            "remote?": "object|null"
+          }
+        },
+        {
+          "id": "client-drift-rebaseline",
+          "method": "POST",
+          "path": "/api/client-drift/rebaseline",
+          "probe": false,
+          "contractPage": "设置",
+          "primary": "settings",
+          "sharedWith": [],
+          "layer": "common",
+          "owner": "server.mjs + generic-backend/lib/client-contract.mjs（三模式统一，proxy 优先透传原生）",
+          "responseShape": {
+            "ok": "boolean",
+            "reason?": "string",
+            "old_version?": "string",
+            "new_version?": "string",
+            "backup?": "string",
+            "result": "object"
+          }
+        }
+      ],
+      "interactions": [
+        {
+          "id": "global-version",
+          "label": "版本角标/侧栏版本点击 → 版本信息与更新弹窗（重新检查更新 / 立即更新 / 回滚）",
+          "area": "版本与自更新",
+          "reuse": "adapter",
+          "contractPage": "全局/设置",
+          "endpoints": [
+            "GET /v1/admin/version",
+            "POST /v1/admin/update/apply",
+            "POST /v1/admin/update/rollback"
+          ],
+          "behavior": "弹窗展示 currentVersion/latestVersion/hasUpdate/releaseNotes/releaseUrl/selfUpdate 能力，支持 force 重查、apply、rollback；不支持自更新的项目返回 hasUpdate:false、selfUpdate.canApply=false、canRollback=false。",
+          "acceptance": "点击版本打开弹窗并触发真实 GET；apply/rollback 仅在 canApply/canRollback 为 true 时显示并调用后端；无更新源不伪造版本。"
+        },
+        {
+          "id": "settings-load-save",
+          "label": "设置页上下两层（通用设置：出口代理/模型与上下文4项/流式与超时3项/账号池与请求7项；专项设置：客户端契约/计划任务6类；项目专属分组挂 #projectSettingsMount）",
+          "area": "设置中心",
+          "reuse": "common",
+          "contractPage": "设置",
+          "endpoints": [
+            "GET /v1/admin/settings",
+            "POST /v1/admin/settings"
+          ],
+          "behavior": "设置页只保留「出口代理」点击展开/收起的折叠配置（出口代理模式、手动地址、代理订阅）；项目专属设置由项目追加到 #projectSettingsMount 中，沿用同一套 .settings-section/.setting-row 风格与自动保存交互。加载 GET /v1/admin/settings，控件变更 POST /v1/admin/settings 局部 patch 并热生效。",
+          "acceptance": "设置页默认仅显示出口代理折叠标题行，点击展开/收起正常；固定出口代理与项目新增设置均真实读写后端并热生效；失败不显示成功。前端可能附带旧默认字段，后端忽略未知字段。"
+        },
+        {
+          "id": "settings-version-selfupdate",
+          "label": "版本弹窗：重新检查更新 / 立即更新 / 回滚 / 复制升级命令 / 发布页链接",
+          "area": "版本与更新",
+          "reuse": "adapter",
+          "contractPage": "设置/全局",
+          "endpoints": [
+            "GET /v1/admin/version",
+            "POST /v1/admin/update/apply",
+            "POST /v1/admin/update/rollback"
+          ],
+          "behavior": "recheck 请求 ?force=1；apply/rollback 仅在 selfUpdate.canApply/canRollback 为真显示，调用后轮询版本直到重启；发布链接/repo 来自接口，可为空。",
+          "acceptance": "不支持自动更新的项目返回 canApply/canRollback=false 并隐藏按钮；支持时真实执行并重启。"
+        },
+        {
+          "id": "settings-egress-proxy",
+          "label": "出口代理折叠块（点击展开下拉配置：跟随系统 / 手动配置 + 手动出口代理地址）",
+          "area": "出口代理（固定设置）",
+          "reuse": "adapter",
+          "contractPage": "设置",
+          "endpoints": [
+            "POST /v1/admin/settings"
+          ],
+          "behavior": "设置页默认折叠仅显示「出口代理」标题行与当前模式摘要，点击展开/收起；展开后切换出口代理模式（跟随系统 / 手动配置）或编辑手动地址，失焦/回车自动 POST /v1/admin/settings 并热生效。优先级：单账号独立代理 > manual 全局 > system 环境代理/NO_PROXY > 直连。",
+          "acceptance": "点击标题行可展开/收起且 aria-expanded 同步；模式切换与手动地址保存真实持久化并立即清额度缓存/淘汰热连接；非法地址 400 invalid_proxy_url。"
+        },
+        {
+          "id": "settings-proxy-subscriptions",
+          "label": "代理订阅管理（全部订阅公共控制：分配账号/取消分配/检测/刷新/删除 + 自动分配/节点支持默认3可自定义/定时刷新下拉；跨订阅合并去重、最快延迟优先、每节点上限、账号少于节点一账号一节点、手动独立代理保留）",
+          "area": "代理订阅与节点分配",
+          "reuse": "adapter",
+          "contractPage": "设置",
+          "endpoints": [
+            "GET /v1/admin/proxy/subscriptions",
+            "POST /v1/admin/proxy/subscriptions",
+            "PATCH /v1/admin/proxy/subscriptions/:id",
+            "DELETE /v1/admin/proxy/subscriptions/:id",
+            "POST /v1/admin/proxy/subscriptions/:id/refresh",
+            "POST /v1/admin/proxy/subscriptions/:id/probe",
+            "POST /v1/admin/proxy/subscriptions/:id/apply",
+            "POST /v1/admin/proxy/subscriptions/:id/clear"
+          ],
+          "behavior": "订阅与节点持久化到 dataDir/proxy-subscriptions.json；视图只返回 maskedUrl/maskedProxy，不暴露明文密码/token。添加/更新/刷新真实拉取解析并立即探测节点可用性（经节点 HEAD/GET PROXY_PROBE_URL，默认 https://quick.aws.com/，超时 6s、并发 8）；后台按 PROXY_SUB_REFRESH_MINUTES（默认 30 分钟）定时刷新订阅并重新检测节点；启动时自动探测尚无健康状态的旧节点；卡片显示可用/不可用/未检测计数与节点延迟，支持手动“检测”“刷新”。一键添加节点仅使用可用节点，按列表顺序轮询、每节点最多 5 个账号、每账号 1 个节点；账号少于节点时一账号一节点；目标超上限时只分配前 节点数×5 个账号并回报 unassigned；不可用节点不参与。一键取消按 assignedProxies 跟踪记录及当前节点 URL 清除该订阅分配的账号独立代理（节点轮换后仍可清旧节点代理；清空=跟随全局出口代理），不影响手动或其他订阅代理。",
+          "acceptance": "订阅可添加/刷新/检测/定时刷新/删除并持久化；不可用节点被标记并跳过；一键添加满足每节点 ≤5 账号与一账号一节点，超出上限的账号不被改动并如实回报；一键取消只清订阅匹配代理并回落全局；无实例数据时不伪造结果。"
+        }
+      ]
+    }
+  ],
+  "global": {
+    "label": "全局/顶栏/公共共用",
+    "endpointCount": 15,
+    "interactionCount": 7,
+    "endpoints": [
+      {
+        "id": "static-index",
+        "method": "GET",
+        "path": "/",
+        "probe": true,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "common",
+        "owner": "server.mjs 托管本地 web/ 资产（覆盖即生效）",
+        "responseShape": {
+          "contentType": "text/html"
+        }
+      },
+      {
+        "id": "static-shell-css",
+        "method": "GET",
+        "path": "/ui-shell.css",
+        "probe": true,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "common",
+        "owner": "server.mjs 托管本地 web/ 资产（覆盖即生效）",
+        "responseShape": {
+          "contentType": "text/css"
+        }
+      },
+      {
+        "id": "static-shell-js",
+        "method": "GET",
+        "path": "/ui-shell.js",
+        "probe": true,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "common",
+        "owner": "server.mjs 托管本地 web/ 资产（覆盖即生效）",
+        "responseShape": {
+          "contentType": "javascript"
+        }
+      },
+      {
+        "id": "static-icon",
+        "method": "GET",
+        "path": "/quick-icon.png",
+        "probe": true,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "common",
+        "owner": "server.mjs 托管本地 web/ 资产（覆盖即生效）",
+        "responseShape": {
+          "contentType": "image/png"
+        }
+      },
+      {
+        "id": "setup-status",
+        "method": "GET",
+        "path": "/v1/admin/setup-status",
+        "probe": true,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "common",
+        "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+        "responseShape": {
+          "ok": "boolean",
+          "needsSetup": "boolean"
+        }
+      },
+      {
+        "id": "session",
+        "method": "GET",
+        "path": "/v1/admin/session",
+        "probe": true,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "common",
+        "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+        "responseShape": {
+          "ok": "boolean"
+        }
+      },
+      {
+        "id": "nav-stats",
+        "method": "GET",
+        "path": "/admin/api/nav-stats",
+        "probe": true,
+        "contractPage": "顶栏",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "common",
+        "owner": "local 模式本地真实实现；adapter 模式经 lib/dispatch.mjs→适配器方法；proxy 模式透传原生/只读派生",
+        "responseShape": {
+          "pool": {
+            "$items": "number"
+          },
+          "logs": "number",
+          "models": {
+            "$items": "number"
+          },
+          "gateway": "number",
+          "version": "string",
+          "runtime?": {
+            "status": "string",
+            "uptimeSec": "number",
+            "cpuPct": "number",
+            "memPct": "number",
+            "tip?": "string"
+          }
+        }
+      },
+      {
+        "id": "password-change-legacy",
+        "method": "POST",
+        "path": "/v1/admin/password",
+        "probe": false,
+        "contractPage": "顶栏（已隐藏）",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean",
+          "token": "string"
+        }
+      },
+      {
+        "id": "auth-setup",
+        "method": "POST",
+        "path": "/v1/admin/setup",
+        "probe": false,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean",
+          "token": "string"
+        }
+      },
+      {
+        "id": "auth-login",
+        "method": "POST",
+        "path": "/v1/admin/login",
+        "probe": false,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean",
+          "token": "string"
+        }
+      },
+      {
+        "id": "auth-logout",
+        "method": "POST",
+        "path": "/v1/admin/logout",
+        "probe": false,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean"
+        }
+      },
+      {
+        "id": "auth-check-admin-api",
+        "method": "GET",
+        "path": "/admin/api/auth/check",
+        "probe": false,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean"
+        }
+      },
+      {
+        "id": "auth-login-admin-api",
+        "method": "POST",
+        "path": "/admin/api/auth/login",
+        "probe": false,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean"
+        }
+      },
+      {
+        "id": "auth-logout-admin-api",
+        "method": "POST",
+        "path": "/admin/api/auth/logout",
+        "probe": false,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean"
+        }
+      },
+      {
+        "id": "auth-password-admin-api",
+        "method": "POST",
+        "path": "/admin/api/auth/password",
+        "probe": false,
+        "contractPage": "全局",
+        "primary": "global",
+        "sharedWith": [],
+        "layer": "optional",
+        "owner": "项目可选能力；未实现时返回 4xx/501 可读错误，不假成功",
+        "responseShape": {
+          "ok": "boolean"
+        }
+      }
+    ],
+    "interactions": [
+      {
+        "id": "global-hash-nav",
+        "label": "总览 / 号池 / 日志 / 模型 / 网关 / 设置 六个导航页",
+        "area": "顶栏导航",
+        "reuse": "frontend-only",
+        "contractPage": "全局",
+        "endpoints": [],
+        "behavior": "hash 路由 #/overview、#/pool、#/logs、#/models、#/gateway、#/settings，直接改 hash 或点击顶栏切换，刷新后保持当前页。",
+        "acceptance": "6 个 hash 可直达且浏览器前进/后退/刷新行为一致。"
+      },
+      {
+        "id": "global-theme",
+        "label": "主题菜单：跟随系统 / 浅色 / 深色",
+        "area": "顶栏主题",
+        "reuse": "frontend-only",
+        "contractPage": "全局",
+        "endpoints": [],
+        "behavior": "localStorage.theme 为 system|light|dark（缺省 system），即时切换写 data-theme 与 data-theme-pref；system 模式监听 prefers-color-scheme 实时变化；旧键 cgw_ui_theme 一次性迁移。",
+        "acceptance": "三态切换无需刷新，浅色/深色全页无溢出，刷新后保留选择。"
+      },
+      {
+        "id": "global-lang",
+        "label": "中文 / EN 切换",
+        "area": "顶栏语言",
+        "reuse": "frontend-only",
+        "contractPage": "全局",
+        "endpoints": [],
+        "behavior": "localStorage.lang 切换 zh/en 并刷新页面；请求头带 X-Console-Lang。",
+        "acceptance": "切换后全部文案/提示随语言变化，localStorage 保留。"
+      },
+      {
+        "id": "global-nav-stats",
+        "label": "号池/日志/模型/网关计数与运行胶囊、版本角标",
+        "area": "顶栏计数",
+        "reuse": "common",
+        "contractPage": "全局",
+        "endpoints": [
+          "GET /admin/api/nav-stats"
+        ],
+        "behavior": "启动后立即请求并每 15s 轮询（页面隐藏时跳过）：返回 pool=[启用,总数]、logs=日志条数(≤200)、models=[启用,总数]、gateway=网关密钥数、version、runtime{status,uptimeSec,cpuPct,memPct,tip}。",
+        "acceptance": "计数为真实数据，取不到显示 -，轮询成功 200。"
+      },
+      {
+        "id": "global-session-boot",
+        "label": "页面启动探测 setup-status / session，决定显示控制台或登录遮罩",
+        "area": "启动会话探测",
+        "reuse": "common",
+        "contractPage": "全局",
+        "endpoints": [
+          "GET /v1/admin/setup-status",
+          "GET /v1/admin/session"
+        ],
+        "behavior": "GET setup-status 返回 {ok,needsSetup:false}；GET session 必须 200 {ok:true}。needsSetup=true 时展示首次初始化密码页并调用 POST /v1/admin/setup。",
+        "acceptance": "免登录项目启动直接进入控制台；session 非 200 会停留在登录页，必须避免。"
+      },
+      {
+        "id": "global-auth-optional",
+        "label": "首次初始化密码 / 登录 / 改密 / 退出（当前 3456 免登录，v2 顶栏隐藏改密与退出）",
+        "area": "旧登录/改密/退出",
+        "reuse": "optional",
+        "contractPage": "全局（可选登录）",
+        "endpoints": [
+          "POST /v1/admin/setup",
+          "POST /v1/admin/login",
+          "POST /v1/admin/logout",
+          "POST /v1/admin/password",
+          "GET /admin/api/auth/check",
+          "POST /admin/api/auth/login",
+          "POST /admin/api/auth/logout",
+          "POST /admin/api/auth/password"
+        ],
+        "behavior": "恢复登录时 /v1/admin/login 与 /v1/admin/setup 返回 {ok:true,token} 并写会话 Cookie；/v1/admin/password 校验旧密码后更新；/v1/admin/logout 撤销会话。免登录项目可只实现 /v1/admin/session=200。",
+        "acceptance": "若 needsSetup=false 且无需登录，这些接口可不作为页面主流程；但路径应存在或明确 404/403 且不影响免登录页面。"
+      },
+      {
+        "id": "global-dialogs",
+        "label": "输入弹窗、确认弹窗、Toast、复制反馈",
+        "area": "通用弹窗",
+        "reuse": "frontend-only",
+        "contractPage": "全局",
+        "endpoints": [],
+        "behavior": "替代原生 prompt/confirm/alert；所有危险操作二次确认；复制失败回退展示可复制文本框。",
+        "acceptance": "无原生弹窗残留，复制/确认/取消交互一致。"
+      }
+    ],
+    "clientContractExtra": [
+      "/api/client-drift",
+      "/api/client-drift/recheck",
+      "/api/client-drift/rebaseline"
+    ]
+  },
+  "acceptance": {
+    "upgrade": "node \"<模板蓝本>/upgrade.mjs\" \"<目标项目目录>\" [--write-check]",
+    "deepCheckReadonly": "node \"<模板蓝本>/deep-check.mjs\" --base \"http://127.0.0.1:<port>\" --template-root \"<模板蓝本>\" --project-name \"<品牌名>\"",
+    "deepCheckWriteRoundtrip": "同上追加 --write（非破坏性往返：测试密钥/分组自建自删、模型启停复原、设置写回原值）",
+    "selfTest": "node \"<模板蓝本>/tests/self-test.mjs\""
+  }
+}

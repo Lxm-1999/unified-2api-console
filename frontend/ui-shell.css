@@ -1,0 +1,68 @@
+/* ui-shell.css v6 2026-12-21 —— 蓝本版（含主题三态菜单样式） */
+:root{--bg:#fafafa;--panel:#ffffff;--fg:#09090b;--fg-muted:#52525b;--fg-faint:#71717a;--border:#e4e4e7;--hover:#f4f4f5;--seg:#f1f1f3;--ok:#059669;--ok-bg:#ecfdf5;--warn:#d97706;--err:#dc2626;--blue:#2563eb;
+--font:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=dark]{--bg:#0a0a0b;--panel:#121214;--fg:#f4f4f5;--fg-muted:#a1a1aa;--fg-faint:#8e8e98;--border:#27272a;--hover:#1c1c1f;--seg:#18181b;--ok:#34d399;--ok-bg:rgba(52,211,153,.12);--warn:#fbbf24;--err:#f87171;--blue:#93c5fd}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 var(--font)}
+.tb{position:sticky;top:0;z-index:50;height:60px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--border)}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+.tb-logo{flex:none;width:30px;height:30px;border-radius:8px;background:var(--fg);color:var(--bg);display:grid;place-items:center;font:700 15px var(--font)}
+.tb-title{font:600 15px var(--font);letter-spacing:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tb-tabs{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--seg);border:1px solid var(--border)}
+/* 归一化：压住各项目老样式里同名 .tb-tabs（如 AWS Quick 的 flex:1/align-self:stretch/margin）的影响 */
+header.tb .tb-tabs{flex:none;align-self:center;height:auto;margin:0;overflow:visible}
+.tb-tab{display:flex;align-items:center;gap:6px;height:30px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--fg-muted);font:500 13px var(--font);cursor:pointer;white-space:nowrap}
+.tb-tab:hover{color:var(--fg)}
+.tb-tab.active{background:var(--panel);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tb-tab svg,.tb-icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb-count{font:12px var(--mono);color:var(--fg-faint)}
+.tb-right{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.tb-ver{display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);font:600 12px var(--font)}
+.tb-ver::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.tb-ver{white-space:nowrap}.tb-ver b{font-family:var(--mono)}.tb-ver.new{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 30%,transparent)}.tb-ver.new::before{background:var(--blue)}
+.tb-upd{color:var(--fg-muted);font-size:12px;margin-right:6px}.tb-upd b{font:500 12px var(--mono);color:var(--fg)}
+.tb-icon-btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:var(--fg-muted);font:12px var(--font);cursor:pointer}
+.tb-icon-btn:hover{background:var(--hover);color:var(--fg)}
+/* 归一化：压住各项目老样式里同名 .tb-icon-btn（如 AWS Quick 的 48px/42px/边框/圆角6）的影响 */
+header.tb .tb-icon-btn{box-sizing:border-box;justify-content:flex-start;min-width:44px;width:auto;height:auto;padding:4px 6px;border:0;border-radius:8px;gap:2px;line-height:normal;font:12px var(--font)}
+header.tb .tb-icon-btn:hover{background:var(--hover);color:var(--fg)}
+.page{max-width:1280px;margin:0 auto;padding:24px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px}
+.card h3{margin:0 0 8px;font:500 12px var(--font);color:var(--fg-muted)}
+.stat-num{font:600 22px var(--mono)}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px}.pill-ok{color:var(--ok);background:var(--ok-bg)}.pill-warn{color:var(--warn)}.pill-err{color:var(--err)}
+.login-wrap{min-height:100vh;display:grid;place-items:center}
+.login-box{width:320px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:28px}
+.login-box input{width:100%;box-sizing:border-box;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);margin:12px 0}
+.btn{height:32px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--fg);color:var(--bg);font:500 13px var(--font);cursor:pointer;width:100%}
+.err-msg{color:var(--err);font-size:12px;min-height:18px}
+@media(max-width:1400px){.tb-upd{display:none}}
+@media(max-width:1180px){.tb{grid-template-columns:auto 1fr;height:auto;padding:8px 12px}header.tb .tb-tabs{grid-column:1/-1;order:3;overflow-x:auto}}
+/* 页面内改密对话框（替代 prompt；iframe 内同样可用） */
+.pwd-mask{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
+.pwd-box{width:340px;max-width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.pwd-hd{font:600 16px var(--font);color:var(--fg);margin-bottom:14px}
+.pwd-box label{display:block;font-size:12px;color:var(--fg-muted);margin:10px 0 4px}
+.pwd-box input{width:100%;box-sizing:border-box;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--fg);font:13px var(--font)}
+.pwd-err{color:var(--err);font-size:12px;min-height:16px;margin:8px 0}
+.pwd-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.pwd-btns button{height:32px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--hover);color:var(--fg);font:500 13px var(--font);cursor:pointer}
+.pwd-btns button.primary{background:var(--ok);color:#fff;border-color:var(--ok)}
+
+/* 登录系统已删除（2026-12-19）：顶栏不再显示改密 / 退出入口 */
+header.tb [data-a="pwd"], header.tb [data-a="out"] { display: none !important; }
+
+/* 主题三态菜单：跟随系统 / 浅色 / 深色 */
+.tb-theme-menu{position:fixed;z-index:9998;min-width:172px;padding:6px;border-radius:12px;background:var(--panel);border:1px solid var(--border);box-shadow:0 18px 44px -14px rgba(0,0,0,.38),0 4px 12px -4px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:2px;animation:tbThemeIn .16s cubic-bezier(.16,1,.3,1) both}
+:root[data-theme=dark] .tb-theme-menu{box-shadow:0 20px 48px -14px rgba(0,0,0,.8),0 4px 12px -4px rgba(0,0,0,.4)}
+.tb-theme-opt{display:flex;align-items:center;gap:9px;width:100%;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--fg);font:500 13px var(--font);cursor:pointer;text-align:left;white-space:nowrap}
+.tb-theme-opt svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--fg-muted)}
+.tb-theme-opt span{flex:1;min-width:0}
+.tb-theme-opt .tb-theme-chk{font-style:normal;font-weight:700;font-size:13px;line-height:1;color:var(--ok);opacity:0}
+.tb-theme-opt:hover{background:var(--hover)}
+.tb-theme-opt.active{background:var(--hover);font-weight:600}
+.tb-theme-opt.active svg{color:var(--fg)}
+.tb-theme-opt.active .tb-theme-chk{opacity:1}
+@keyframes tbThemeIn{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tb-theme-menu{animation:none}}
+

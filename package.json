@@ -1,0 +1,20 @@
+{
+  "name": "unified-2api-console-blueprint",
+  "version": "2.6.0",
+  "private": true,
+  "description": "统一反代 / 2API 控制台前端与零依赖通用后端蓝本",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tests/self-test.mjs",
+    "test:scale": "node tests/scale-audit-test.mjs",
+    "test:subs": "node tests/proxy-subs-global-test.mjs",
+    "install:console": "node install.mjs",
+    "upgrade": "node upgrade.mjs",
+    "verify": "node deep-check.mjs",
+    "scan": "node unify.mjs scan",
+    "build:map": "node tools/build-page-map.mjs"
+  }
+}

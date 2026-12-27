@@ -1,0 +1,2460 @@
+{
+  "name": "通用网关前端后端接口契约（模板蓝本）",
+  "contractVersion": "1.1.0",
+  "sourceFrontend": "frontend/",
+  "description": "技术栈无关的通用网关控制台后端契约。固定前端：总览/号池/日志/模型/网关 1:1；设置页仅固定出口代理与代理订阅，其余设置由项目在 #projectSettingsMount 自行扩展。settings 必填字段已裁剪为通用字段，AWS Quick 专属字段为可选参考。",
+  "conventions": {
+    "basePath": "接口路径相对前端页面所在 basePath；默认部署在站点根目录时即 /v1/...、/admin/api/...",
+    "contentType": "application/json; charset=utf-8（静态页为 text/html）",
+    "requestHeaders": {
+      "Content-Type": "application/json",
+      "X-Console-CSRF": "1（写操作建议校验存在即可）",
+      "X-Console-Lang": "zh | en（可选，用于错误文案/默认名称）",
+      "Authorization": "可选；当前 3456 已删除登录校验，带与不带均可"
+    },
+    "responseError": {
+      "httpStatus": "4xx/5xx",
+      "body": {
+        "error": {
+          "message": "string",
+          "type?": "string"
+        }
+      }
+    },
+    "session": "当前 3456 免登录，GET /v1/admin/session 固定返回 200 {ok:true}；前端启动探测该接口决定是否显示控制台，因此必须实现。",
+    "realtime": {
+      "logsPollMs": 1000,
+      "poolRefreshMs": 8000,
+      "overviewPollMs": 5000,
+      "navStatsPollMs": 15000,
+      "quotaAutoSyncPollMs": 2000
+    },
+    "shapeNotation": "string/number/boolean/array/object/any；{...} 对象；{\"$items\":shape} 数组元素；{\"$map\":shape} 键值映射；键名以 ? 结尾表示可选；用 | 表示多种类型（如 number|null）。"
+  },
+  "sharedShapes": {
+    "groupSummary": {
+      "name": "string",
+      "defined": "boolean",
+      "totalAccounts": "number",
+      "enabledAccounts": "number",
+      "healthyAccounts": "number",
+      "boundKeys": "number"
+    },
+    "quota": {
+      "membershipType?": "string",
+      "billingCycleEnd?": "string|null",
+      "daysRemainingInCycle?": "number|null",
+      "apiDisplayMessage?": "string",
+      "autoDisplayMessage?": "string",
+      "trialDaysRemaining?": "number|null",
+      "trialExpiresAt?": "string|null",
+      "overallIncludedPlan?": {
+        "allowanceUsd?": "number|null",
+        "usedPercent?": "number|null",
+        "remainingPercent?": "number|null"
+      },
+      "premiumApiPool?": {
+        "usedPercent?": "number|null",
+        "remainingPercent?": "number|null"
+      },
+      "sessionPool?": {
+        "usedPercent?": "number|null",
+        "remainingPercent?": "number|null"
+      },
+      "onDemandSpend?": {
+        "enabled?": "boolean",
+        "limitUsd?": "number|null",
+        "usedUsd?": "number|null",
+        "remainingUsd?": "number|null"
+      }
+    },
+    "identity": {
+      "apiKeyName?": "string",
+      "createdAt?": "string|null",
+      "displayName?": "string",
+      "region?": "string",
+      "userEmail?": "string"
+    },
+    "capabilities": {
+      "fetchedAt?": "string|null",
+      "advancedModeEnabled?": "boolean",
+      "autoModeEnabled?": "boolean",
+      "dynamicModelSlotsEnabled?": "boolean",
+      "perChatModeEnabled?": "boolean"
+    },
+    "keyPoolSlot": {
+      "slotId": "string",
+      "label": "string",
+      "enabled": "boolean",
+      "healthy": "boolean",
+      "maskedKey": "string",
+      "authType?": "string",
+      "region?": "string",
+      "group?": "string|null",
+      "chatAgentId?": "string",
+      "chatAgentAutoManaged?": "boolean",
+      "cooldownRemainingMs?": "number",
+      "quota?": {
+        "membershipType?": "string",
+        "billingCycleEnd?": "string|null",
+        "daysRemainingInCycle?": "number|null",
+        "apiDisplayMessage?": "string",
+        "autoDisplayMessage?": "string",
+        "overallIncludedPlan?": {
+          "allowanceUsd?": "number|null",
+          "usedPercent?": "number|null",
+          "remainingPercent?": "number|null"
+        },
+        "premiumApiPool?": {
+          "usedPercent?": "number|null",
+          "remainingPercent?": "number|null"
+        },
+        "sessionPool?": {
+          "usedPercent?": "number|null",
+          "remainingPercent?": "number|null"
+        },
+        "onDemandSpend?": {
+          "enabled?": "boolean",
+          "limitUsd?": "number|null",
+          "usedUsd?": "number|null",
+          "remainingUsd?": "number|null"
+        }
+      },
+      "identity?": {
+        "apiKeyName?": "string",
+        "createdAt?": "string|null",
+        "displayName?": "string",
+        "region?": "string",
+        "userEmail?": "string"
+      },
+      "capabilities?": {
+        "fetchedAt?": "string|null",
+        "advancedModeEnabled?": "boolean",
+        "autoModeEnabled?": "boolean",
+        "dynamicModelSlotsEnabled?": "boolean",
+        "perChatModeEnabled?": "boolean"
+      },
+      "activeInflight?": "number",
+      "affinityHits?": "number",
+      "authErrors?": "number",
+      "autoPoolExhausted?": "boolean",
+      "apiPoolExhausted?": "boolean",
+      "quotaExhaustedHits?": "number",
+      "rateLimitHits?": "number",
+      "stickySessions?": "number",
+      "totalSelected?": "number",
+      "cloudSessionCount?": "number",
+      "tokenRemainingSec?": "number",
+      "quotaUpdatedAt?": "string|null",
+      "addedAt?": "number",
+      "proxyUrl?": "string",
+      "maskedProxy?": "string"
+    },
+    "settings": {
+      "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\"（兼容旧别名 credits→quota-first、lru→round-robin）",
+      "maxInflightPerSlot": "number",
+      "egressProxyMode": "\"system\"|\"manual\"",
+      "egressProxyUrl": "string",
+      "sessionAffinityEnabled?": "boolean",
+      "sessionAffinityTtlSeconds?": "number",
+      "autoDisableExhaustedKeys?": "boolean",
+      "incognitoMode?": "boolean",
+      "taskLaneEnabled?": "boolean",
+      "taskLaneStateful?": "boolean",
+      "autoEnsureCodingAgent?": "boolean",
+      "zcodeAutoTrimOnFilter?": "boolean",
+      "customAgentPrompt?": "string",
+      "customAgentPromptBaseHash?": "string",
+      "defaultCustomAgentPrompt?": "string",
+      "defaultCustomAgentPromptHash?": "string",
+      "taskLaneAnchorPrompt?": "string",
+      "taskLaneAnchorPromptBaseHash?": "string",
+      "defaultTaskLaneAnchorPrompt?": "string",
+      "defaultTaskLaneAnchorPromptHash?": "string",
+      "taskLaneToolSpecEvery?": "number",
+      "proactiveWorkspaceTools?": "boolean",
+      "toolBridgeExtraNote?": "string",
+      "toolBridgeMode?": "string",
+      "replyPreference?": "string",
+      "sanitizeClientSystemPrompt?": "string",
+      "showRoutedModelInThinking?": "string"
+    },
+    "usageTotals": {
+      "requests": "number",
+      "inputTokens": "number",
+      "outputTokens": "number",
+      "cacheReadTokens": "number",
+      "cacheWriteTokens": "number",
+      "reasoningTokens": "number",
+      "freshRuns": "number",
+      "warmIncrementalHits": "number",
+      "parkedToolResumes": "number"
+    },
+    "runtimeStats": {
+      "standbyWs": "number",
+      "warmIdleSessions": "number",
+      "warmIncrementalSessions": "number",
+      "parkedToolSessions": "number",
+      "memoryStore?": {
+        "blobs": "number",
+        "totalBytes": "number"
+      },
+      "recovery?": "object"
+    },
+    "logSummary": {
+      "id": "string",
+      "startedAt": "string",
+      "status": "string",
+      "httpStatus": "number",
+      "protocol": "string",
+      "stream": "boolean",
+      "requestedModel": "string",
+      "ttftMs": "number|null",
+      "durationMs": "number|null",
+      "toolCount": "number|null",
+      "emittedToolCallsCount": "number",
+      "hasThinking": "boolean",
+      "upstreamSentChars": "number",
+      "transcriptTotalChars": "number",
+      "outputChars": "number",
+      "clientKeyId?": "string",
+      "clientKeyName?": "string",
+      "clientIp?": "string",
+      "userAgent?": "string",
+      "client?": "string",
+      "slotId?": "string",
+      "accountLabel?": "string",
+      "accountGroup?": "string",
+      "maskedKey?": "string",
+      "execMode?": "string",
+      "usedProxy?": "boolean",
+      "toolBridge?": "string",
+      "agentMode?": "string",
+      "thinkingEffort?": "string",
+      "metrics?": "object"
+    },
+    "logDetail": {
+      "id": "string",
+      "startedAt": "string",
+      "status": "string",
+      "messageCount": "number",
+      "imageCount": "number|null",
+      "toolNames": "array|null",
+      "fingerprint": {
+        "conversation?": "string",
+        "priorPrefix?": "string",
+        "currentPrefix?": "string"
+      },
+      "attempts?": {
+        "$items": {
+          "outcome": "string",
+          "offsetMs": "number",
+          "account?": "string",
+          "execMode?": "string",
+          "errorKind?": "string",
+          "durationMs?": "number"
+        }
+      },
+      "errorMessage?": "string",
+      "stopReason?": "string"
+    },
+    "clientGatewayKey": {
+      "id": "string",
+      "name": "string",
+      "maskedToken": "string",
+      "enabled": "boolean",
+      "allowAllModels": "boolean",
+      "allowedModels": {
+        "$items": "string"
+      },
+      "accountGroup": "string|null",
+      "maxRequests": "number|null",
+      "maxConcurrent": "number|null",
+      "perIpMaxConcurrent": "number|null",
+      "expiresAt": "string|null",
+      "isExpired": "boolean",
+      "isQuotaExhausted": "boolean",
+      "createdAt": "string",
+      "source": "string",
+      "stats": {
+        "requests": "number",
+        "inputTokens": "number",
+        "outputTokens": "number",
+        "lastUsedAt?": "string"
+      }
+    },
+    "modelEntry": {
+      "id": "string",
+      "displayName": "string",
+      "enabled": "boolean",
+      "pool": "string",
+      "parameters?": "array",
+      "parameterSpecs?": "array"
+    }
+  },
+  "endpoints": [
+    {
+      "id": "static-index",
+      "page": "全局",
+      "group": "静态资源",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/",
+      "probe": true,
+      "staticFile": true,
+      "contentType": "text/html",
+      "notes": "返回 frontend/index.html；若后端 dashboardPath 不同，需同步配置。"
+    },
+    {
+      "id": "static-shell-css",
+      "page": "全局",
+      "group": "静态资源",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/ui-shell.css",
+      "probe": true,
+      "staticFile": true,
+      "contentType": "text/css"
+    },
+    {
+      "id": "static-shell-js",
+      "page": "全局",
+      "group": "静态资源",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/ui-shell.js",
+      "probe": true,
+      "staticFile": true,
+      "contentType": "javascript"
+    },
+    {
+      "id": "static-icon",
+      "page": "全局",
+      "group": "静态资源",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/quick-icon.png",
+      "probe": true,
+      "staticFile": true,
+      "contentType": "image/png"
+    },
+    {
+      "id": "setup-status",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/setup-status",
+      "probe": true,
+      "response": {
+        "ok": "boolean",
+        "needsSetup": "boolean"
+      },
+      "notes": "needsSetup=true 时前端显示首次初始化密码页；免登录项目固定返回 false。"
+    },
+    {
+      "id": "session",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/session",
+      "probe": true,
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "前端启动探测；非 200 会进入登录遮罩。必须返回 200 {ok:true}。"
+    },
+    {
+      "id": "nav-stats",
+      "page": "顶栏",
+      "group": "顶栏",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/admin/api/nav-stats",
+      "probe": true,
+      "response": {
+        "pool": {
+          "$items": "number"
+        },
+        "logs": "number",
+        "models": {
+          "$items": "number"
+        },
+        "gateway": "number",
+        "version": "string",
+        "runtime?": {
+          "status": "string",
+          "uptimeSec": "number",
+          "cpuPct": "number",
+          "memPct": "number",
+          "tip?": "string"
+        }
+      },
+      "notes": "pool=[启用数,总数]、models=[启用数,总数]、gateway=网关密钥数、logs=日志条数（≤200）。"
+    },
+    {
+      "id": "quota-auto-sync-get",
+      "page": "号池",
+      "group": "顶栏",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/admin/api/quota-auto-sync",
+      "probe": true,
+      "response": {
+        "ok": "boolean",
+        "intervalMinutes": "number",
+        "running": "boolean",
+        "lastRunAt?": "number|null",
+        "completedAt?": "number|null",
+        "total?": "number",
+        "done?": "number"
+      },
+      "notes": "自动刷新进度轮询（2s）；无此能力可固定返回 intervalMinutes:0,running:false。"
+    },
+    {
+      "id": "quota-auto-sync-set",
+      "page": "号池",
+      "group": "顶栏",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/admin/api/quota-auto-sync",
+      "probe": false,
+      "request": {
+        "intervalMinutes?": "number",
+        "action?": "refresh-all"
+      },
+      "response": {
+        "ok": "boolean",
+        "intervalMinutes": "number",
+        "running": "boolean",
+        "lastRunAt?": "number|null",
+        "completedAt?": "number|null",
+        "total?": "number",
+        "done?": "number"
+      },
+      "notes": "设置间隔（0=关闭）或立即刷新全部账号额度。"
+    },
+    {
+      "id": "usage",
+      "page": "总览/号池",
+      "group": "总览",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/usage",
+      "probe": true,
+      "response": {
+        "object": "string",
+        "startedAt": "string",
+        "uptimeSeconds": "number",
+        "totals": {
+          "requests": "number",
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "cacheReadTokens": "number",
+          "cacheWriteTokens": "number",
+          "reasoningTokens": "number",
+          "freshRuns": "number",
+          "warmIncrementalHits": "number",
+          "parkedToolResumes": "number"
+        },
+        "byAccount": "object",
+        "byModel": "object",
+        "cacheHitRatePercent": "number",
+        "settings": {
+          "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\""
+        },
+        "runtime": {
+          "standbyWs": "number",
+          "warmIdleSessions": "number",
+          "warmIncrementalSessions": "number",
+          "parkedToolSessions": "number"
+        },
+        "groups": {
+          "$items": {
+            "name": "string",
+            "defined": "boolean",
+            "totalAccounts": "number",
+            "enabledAccounts": "number",
+            "healthyAccounts": "number",
+            "boundKeys": "number"
+          }
+        },
+        "keyPool": {
+          "$items": {
+            "slotId": "string",
+            "label": "string",
+            "enabled": "boolean",
+            "healthy": "boolean",
+            "maskedKey": "string"
+          }
+        },
+        "affinities": "array"
+      },
+      "notes": "总览/号池首屏数据；keyPool 元素完整字段见 sharedShapes.keyPoolSlot。"
+    },
+    {
+      "id": "quota",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/quota",
+      "probe": false,
+      "query": {
+        "force": "1 强制刷新上游额度；0/缺省读取缓存",
+        "slotIds": "可选，逗号分隔 slotId",
+        "includeDisabled": "1 包含停用账号"
+      },
+      "response": {
+        "object": "string",
+        "accounts": {
+          "$items": {
+            "slotId": "string",
+            "maskedKey": "string",
+            "status": "string",
+            "tokenRemainingSec?": "number",
+            "cloudSessionCount?": "number",
+            "quota?": "object",
+            "identity?": "object",
+            "capabilities?": "object"
+          }
+        },
+        "settings": {
+          "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\""
+        },
+        "runtime": {
+          "standbyWs": "number"
+        },
+        "groups": {
+          "$items": {
+            "name": "string",
+            "defined": "boolean",
+            "totalAccounts": "number",
+            "enabledAccounts": "number",
+            "healthyAccounts": "number",
+            "boundKeys": "number"
+          }
+        },
+        "keyPool": {
+          "$items": {
+            "slotId": "string",
+            "label": "string",
+            "enabled": "boolean",
+            "healthy": "boolean"
+          }
+        },
+        "affinities": "array",
+        "gatewaySessionUsage": {
+          "startedAt": "string",
+          "uptimeSeconds": "number",
+          "totals": "object",
+          "byAccount": "object",
+          "byModel": "object",
+          "cacheHitRatePercent": "number"
+        }
+      },
+      "notes": "前端会带 force=1&slotIds=... 分片刷新；本项目需将上游额度映射为 accounts[].quota。检查脚本默认不主动触发强制刷新。"
+    },
+    {
+      "id": "overview",
+      "page": "总览",
+      "group": "总览",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/overview",
+      "probe": true,
+      "query": {
+        "range": "today | 7d | 30d"
+      },
+      "response": {
+        "object": "string",
+        "range": "string",
+        "since": "number",
+        "bucketHours": "number",
+        "totals": {
+          "requests": "number",
+          "errors": "number",
+          "inputTokens": "number",
+          "outputTokens": "number",
+          "cacheReadTokens": "number",
+          "totalTokens": "number",
+          "cacheHitRatePercent": "number"
+        },
+        "trend": {
+          "$items": {
+            "t": "number",
+            "requests": "number",
+            "errors": "number",
+            "inputTokens": "number",
+            "outputTokens": "number",
+            "cacheReadTokens": "number",
+            "credit": "number"
+          }
+        },
+        "byModel": "array",
+        "byRoutedModel": "array",
+        "byAccount": "array",
+        "byAccountCredit": "array",
+        "byKey": "array",
+        "byIp": "array",
+        "recent": {
+          "$items": {
+            "at": "number",
+            "account": "string",
+            "client": "string",
+            "model": "string",
+            "key": "string",
+            "ip": "string",
+            "status": "number",
+            "ok": "boolean",
+            "durationMs": "number",
+            "ttftMs": "number",
+            "inputTokens": "number",
+            "outputTokens": "number",
+            "cacheReadTokens": "number",
+            "traceId?": "string",
+            "traceAvailable?": "boolean"
+          }
+        },
+        "runtime": {
+          "standbyWs": "number",
+          "warmIdleSessions": "number",
+          "warmIncrementalSessions": "number",
+          "parkedToolSessions": "number"
+        },
+        "runtimeMemory": {
+          "rssMb": "number",
+          "heapUsedMb": "number",
+          "heapTotalMb": "number",
+          "externalMb": "number",
+          "arrayBuffersMb": "number",
+          "totalSystemMb": "number",
+          "memPercent": "number",
+          "cpuPercent": "number",
+          "uptimeSeconds": "number"
+        },
+        "upstreamAnomalies": {
+          "windowHours": "number",
+          "totals": "object",
+          "last1h": "object",
+          "last24h": "object",
+          "details": "object"
+        },
+        "ipRecorded": "boolean",
+        "groups": {
+          "$items": {
+            "name": "string",
+            "defined": "boolean",
+            "totalAccounts": "number",
+            "enabledAccounts": "number",
+            "healthyAccounts": "number",
+            "boundKeys": "number"
+          }
+        },
+        "keyPool": {
+          "$items": {
+            "slotId": "string",
+            "label": "string",
+            "enabled": "boolean",
+            "healthy": "boolean"
+          }
+        },
+        "earliestLogAt": "number"
+      },
+      "notes": "同源账本聚合；recent 的 traceId 可用于 GET /v1/admin/logs/:id。",
+      "probeQuery": "range=today"
+    },
+    {
+      "id": "logs-list",
+      "page": "日志/总览",
+      "group": "日志",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/logs",
+      "probe": true,
+      "response": {
+        "logs": {
+          "$items": {
+            "id": "string",
+            "startedAt": "string",
+            "status": "string",
+            "httpStatus": "number",
+            "protocol": "string",
+            "stream": "boolean",
+            "requestedModel": "string",
+            "ttftMs": "number|null",
+            "durationMs": "number|null",
+            "toolCount": "number|null",
+            "emittedToolCallsCount": "number",
+            "hasThinking": "boolean",
+            "upstreamSentChars": "number",
+            "transcriptTotalChars": "number",
+            "outputChars": "number"
+          }
+        }
+      },
+      "notes": "默认（不带 range/status）最多返回最新 200 条，按时间倒序，供实时轮询；带 range 时返回该范围内最多 limit 条（默认 200，最大 1000）并可附 totalMatched，供总览按范围筛选与错误跳转。",
+      "query": {
+        "range?": "today | 7d | 30d（不带 range 时返回最新 ≤200 条）",
+        "status?": "all | error",
+        "limit?": "number（1-1000，默认 200）"
+      }
+    },
+    {
+      "id": "logs-detail",
+      "page": "日志/总览",
+      "group": "日志",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/logs/:id",
+      "probe": false,
+      "pathParams": {
+        "id": "req_<hex>"
+      },
+      "response": {
+        "id": "string",
+        "startedAt": "string",
+        "status": "string",
+        "messageCount": "number",
+        "imageCount": "number|null",
+        "toolNames": "array|null",
+        "fingerprint": {
+          "conversation?": "string",
+          "priorPrefix?": "string",
+          "currentPrefix?": "string"
+        },
+        "attempts?": {
+          "$items": {
+            "outcome": "string",
+            "offsetMs": "number",
+            "account?": "string",
+            "execMode?": "string",
+            "errorKind?": "string",
+            "durationMs?": "number"
+          }
+        },
+        "errorMessage?": "string",
+        "stopReason?": "string",
+        "httpStatus?": "number",
+        "protocol?": "string",
+        "stream?": "boolean",
+        "requestedModel?": "string",
+        "ttftMs?": "number|null",
+        "durationMs?": "number|null",
+        "toolCount?": "number|null",
+        "emittedToolCallsCount?": "number",
+        "hasThinking?": "boolean",
+        "upstreamSentChars?": "number",
+        "transcriptTotalChars?": "number",
+        "outputChars?": "number",
+        "clientKeyId?": "string",
+        "clientKeyName?": "string",
+        "clientIp?": "string",
+        "userAgent?": "string",
+        "client?": "string",
+        "slotId?": "string",
+        "accountLabel?": "string",
+        "accountGroup?": "string",
+        "maskedKey?": "string",
+        "execMode?": "string",
+        "usedProxy?": "boolean",
+        "toolBridge?": "string",
+        "agentMode?": "string",
+        "thinkingEffort?": "string",
+        "metrics?": "object"
+      },
+      "notes": "详情 = 摘要字段 + messageCount/imageCount/toolNames/fingerprint/attempts/errorMessage；找不到返回 404。"
+    },
+    {
+      "id": "logs-clear",
+      "page": "日志",
+      "group": "日志",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/logs/clear",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean"
+      }
+    },
+    {
+      "id": "settings-get",
+      "page": "设置/号池",
+      "group": "设置",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/settings",
+      "probe": true,
+      "response": {
+        "ok": "boolean",
+        "settings": {
+          "lbStrategy": "\"quota-aware\"|\"quota-first\"|\"least-busy\"|\"round-robin\"（兼容旧别名 credits→quota-first、lru→round-robin）",
+          "maxInflightPerSlot": "number",
+          "egressProxyMode": "\"system\"|\"manual\"",
+          "egressProxyUrl": "string",
+          "sessionAffinityEnabled?": "boolean",
+          "sessionAffinityTtlSeconds?": "number",
+          "autoDisableExhaustedKeys?": "boolean",
+          "incognitoMode?": "boolean",
+          "taskLaneEnabled?": "boolean",
+          "taskLaneStateful?": "boolean",
+          "autoEnsureCodingAgent?": "boolean",
+          "zcodeAutoTrimOnFilter?": "boolean",
+          "customAgentPrompt?": "string",
+          "customAgentPromptBaseHash?": "string",
+          "defaultCustomAgentPrompt?": "string",
+          "defaultCustomAgentPromptHash?": "string",
+          "taskLaneAnchorPrompt?": "string",
+          "taskLaneAnchorPromptBaseHash?": "string",
+          "defaultTaskLaneAnchorPrompt?": "string",
+          "defaultTaskLaneAnchorPromptHash?": "string",
+          "taskLaneToolSpecEvery?": "number",
+          "proactiveWorkspaceTools?": "boolean",
+          "toolBridgeExtraNote?": "string",
+          "toolBridgeMode?": "string",
+          "replyPreference?": "string",
+          "sanitizeClientSystemPrompt?": "string",
+          "showRoutedModelInThinking?": "string"
+        }
+      },
+      "notes": "模板蓝本 GET /v1/admin/settings 必填通用字段：lbStrategy、maxInflightPerSlot（号池页共用）+ egressProxyMode、egressProxyUrl（设置页固定出口代理）。其余字段为可选/项目专属；项目自定义设置请自行扩展字段并持久化、热生效。"
+    },
+    {
+      "id": "settings-post",
+      "page": "设置/号池",
+      "group": "设置",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/settings",
+      "probe": false,
+      "request": {
+        "lbStrategy?": "string",
+        "maxInflightPerSlot?": "number",
+        "sessionAffinityEnabled?": "boolean",
+        "sessionAffinityTtlSeconds?": "number",
+        "autoDisableExhaustedKeys?": "boolean",
+        "incognitoMode?": "boolean",
+        "taskLaneEnabled?": "boolean",
+        "taskLaneStateful?": "boolean",
+        "autoEnsureCodingAgent?": "boolean",
+        "zcodeAutoTrimOnFilter?": "boolean",
+        "customAgentPrompt?": "string",
+        "taskLaneAnchorPrompt?": "string",
+        "taskLaneToolSpecEvery?": "number",
+        "proactiveWorkspaceTools?": "boolean",
+        "toolBridgeExtraNote?": "string",
+        "toolBridgeMode?": "string",
+        "replyPreference?": "string",
+        "sanitizeClientSystemPrompt?": "string|boolean",
+        "showRoutedModelInThinking?": "string",
+        "acknowledgePromptUpdate?": "agent|anchor",
+        "egressProxyMode?": "\"system\"|\"manual\"",
+        "egressProxyUrl?": "string（手动模式代理 URL；空串=手动模式直连；非法返回 400 invalid_proxy_url）"
+      },
+      "response": {
+        "ok": "boolean",
+        "settings": "object"
+      },
+      "notes": "局部 patch 并立即持久化/热生效。模板蓝本固定支持 egressProxyMode/egressProxyUrl（含校验与真实出站生效），并必须支持号池页发起的 lbStrategy、maxInflightPerSlot 局部 patch；项目专属字段由项目自行扩展。前端保存设置时可能附带旧默认字段，后端对不认识的字段应忽略，不要报错；响应返回最新完整 settings。"
+    },
+    {
+      "id": "prompts",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/admin/prompts",
+      "probe": true,
+      "response": {
+        "ok": "boolean",
+        "totalCount": "number",
+        "items": {
+          "$items": {
+            "id": "string",
+            "titleZh": "string",
+            "titleEn": "string",
+            "descZh": "string",
+            "descEn": "string",
+            "category": "string",
+            "text": "string",
+            "bytes?": "number",
+            "customized?": "boolean",
+            "hasDefaultUpdate?": "boolean",
+            "editorMode?": "string",
+            "envKey?": "string"
+          }
+        }
+      },
+      "notes": "模板蓝本设置页不包含提示词管理界面；无提示词体系的项目可返回 {ok:true,totalCount:0,items:[]}；有则按 items 形状返回。"
+    },
+    {
+      "id": "models-get",
+      "page": "模型",
+      "group": "模型",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/admin/models",
+      "probe": true,
+      "response": {
+        "models": {
+          "$items": {
+            "id": "string",
+            "callId?": "string",
+            "rate?": "string",
+            "displayName": "string",
+            "enabled": "boolean",
+            "pool": "string",
+            "activity?": "string",
+            "activityTone?": "string",
+            "role?": "string",
+            "context?": "string",
+            "maxOutput?": "string",
+            "parameters?": "array",
+            "parameterSpecs?": "array",
+            "efforts?": "array",
+            "defaultEffort?": "string"
+          }
+        },
+        "disabledModels": {
+          "$items": "string"
+        }
+      },
+      "notes": "模型目录来自项目自己的上游模型源；字段名不变。id 为真实模型 id（如 deepseek-v4.1-flash）；callId 为带倍率的可调用模型名（如 deepseek-v4.1-flash-0.11），rate 为倍率原文（如 x0.11）。前端模型名称列显示 displayName || id，下方请求名 chip 显示 callId || id（点击复制），搜索同时匹配 id/callId/displayName，「使用倍率」列显示 rate 并支持排序。未显式提供 callId 时，通用后端会按 rate/credits 中的 x<数字> 自动推导 callId（无倍率则前端回退显示 id）。项目网关 /v1/models 应暴露带倍率的调用 id（另附 base_id），推理入口需用白名单安全剥离已知倍率后缀（StripKnownRateSuffix）还原为 id 后再校验/转发上游，避免误伤 glm-5.0、kimi-k2.5 等数字结尾的真实模型。"
+    },
+    {
+      "id": "models-batch",
+      "page": "模型",
+      "group": "模型",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/models/batch",
+      "probe": false,
+      "request": {
+        "action": "enable|disable|enable_all|set_only_enabled",
+        "models?": {
+          "$items": "string"
+        },
+        "allCatalogIds?": {
+          "$items": "string"
+        }
+      },
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "更新模型启用白名单：enable/disable 作用于 models 列表；enable_all 启用全部（allCatalogIds）；set_only_enabled 仅启用 models 中勾选模型、其余禁用；持久化后影响实际请求准入。"
+    },
+    {
+      "id": "client-keys-get",
+      "page": "网关",
+      "group": "网关密钥",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/client-keys",
+      "probe": true,
+      "response": {
+        "clientKeys": {
+          "$items": {
+            "id": "string",
+            "name": "string",
+            "maskedToken": "string",
+            "enabled": "boolean",
+            "allowAllModels": "boolean",
+            "allowedModels": {
+              "$items": "string"
+            },
+            "accountGroup": "string|null",
+            "maxRequests": "number|null",
+            "maxConcurrent": "number|null",
+            "perIpMaxConcurrent": "number|null",
+            "expiresAt": "string|null",
+            "isExpired": "boolean",
+            "isQuotaExhausted": "boolean",
+            "createdAt": "string",
+            "source": "string",
+            "stats": {
+              "requests": "number",
+              "inputTokens": "number",
+              "outputTokens": "number"
+            }
+          }
+        },
+        "groups": {
+          "$items": {
+            "name": "string",
+            "defined": "boolean",
+            "totalAccounts": "number",
+            "enabledAccounts": "number",
+            "healthyAccounts": "number",
+            "boundKeys": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "client-keys-create",
+      "page": "网关",
+      "group": "网关密钥",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/client-keys",
+      "probe": false,
+      "request": {
+        "name?": "string",
+        "customToken?": "string",
+        "enabled?": "boolean",
+        "allowAllModels?": "boolean",
+        "allowedModels?": {
+          "$items": "string"
+        },
+        "accountGroup?": "string|null",
+        "maxRequests?": "number|null",
+        "maxConcurrent?": "number|null",
+        "perIpMaxConcurrent?": "number|null",
+        "expiresAt?": "string|null"
+      },
+      "response": {
+        "ok": "boolean",
+        "key": {
+          "id": "string",
+          "name": "string",
+          "maskedToken": "string",
+          "enabled": "boolean"
+        },
+        "rawToken": "string",
+        "clientKeys": "array",
+        "groups": "array"
+      },
+      "notes": "创建网关密钥并持久化；rawToken 明文只返回一次，客户端用其调用网关；allowAllModels=false 时 allowedModels 至少 1 项；accountGroup 绑定分组实现严格隔离；maxConcurrent/perIpMaxConcurrent/expiresAt 真实执行限流与过期。"
+    },
+    {
+      "id": "client-keys-reveal",
+      "page": "网关",
+      "group": "网关密钥",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/client-keys/:id/reveal",
+      "probe": false,
+      "pathParams": {
+        "id": "gk_<hex>"
+      },
+      "response": {
+        "ok": "boolean",
+        "token": "string"
+      }
+    },
+    {
+      "id": "client-keys-patch",
+      "page": "网关",
+      "group": "网关密钥",
+      "reuse": "common",
+      "method": "PATCH",
+      "path": "/v1/admin/client-keys/:id",
+      "probe": false,
+      "request": {
+        "name?": "string",
+        "enabled?": "boolean",
+        "allowAllModels?": "boolean",
+        "allowedModels?": "array",
+        "accountGroup?": "string|null",
+        "maxRequests?": "number|null",
+        "maxConcurrent?": "number|null",
+        "perIpMaxConcurrent?": "number|null",
+        "expiresAt?": "string|null",
+        "resetRequests?": "boolean"
+      },
+      "response": {
+        "ok": "boolean",
+        "key": "object",
+        "clientKeys": "array",
+        "groups": "array"
+      }
+    },
+    {
+      "id": "client-keys-delete",
+      "page": "网关",
+      "group": "网关密钥",
+      "reuse": "common",
+      "method": "DELETE",
+      "path": "/v1/admin/client-keys/:id",
+      "probe": false,
+      "response": {
+        "ok": "boolean",
+        "source": "string",
+        "clientKeys": "array",
+        "groups": "array"
+      }
+    },
+    {
+      "id": "client-keys-batch",
+      "page": "网关",
+      "group": "网关密钥",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/client-keys/batch",
+      "probe": false,
+      "request": {
+        "action": "enable|disable|delete",
+        "ids": {
+          "$items": "string"
+        }
+      },
+      "response": {
+        "ok": "boolean",
+        "action": "string",
+        "affectedCount": "number",
+        "envDeletedCount": "number",
+        "clientKeys": "array",
+        "groups": "array"
+      },
+      "notes": "批量启用/停用/删除所选密钥（ids 为 client key id）；affectedCount 为实际变更数量，返回最新 clientKeys/groups。"
+    },
+    {
+      "id": "client-keys-purge-expired",
+      "page": "网关",
+      "group": "网关密钥",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/client-keys/purge-expired",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean",
+        "purgedCount": "number",
+        "remainingCount": "number",
+        "clientKeys": "array",
+        "groups": "array"
+      }
+    },
+    {
+      "id": "groups-get",
+      "page": "号池/网关",
+      "group": "分组",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/groups",
+      "probe": true,
+      "response": {
+        "ok": "boolean",
+        "groups": {
+          "$items": {
+            "name": "string",
+            "defined": "boolean",
+            "totalAccounts": "number",
+            "enabledAccounts": "number",
+            "healthyAccounts": "number",
+            "boundKeys": "number"
+          }
+        }
+      }
+    },
+    {
+      "id": "groups-create",
+      "page": "号池/网关",
+      "group": "分组",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/groups",
+      "probe": false,
+      "request": {
+        "name": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "name": "string",
+        "groups": "array"
+      }
+    },
+    {
+      "id": "groups-rename",
+      "page": "号池/网关",
+      "group": "分组",
+      "reuse": "common",
+      "method": "PATCH",
+      "path": "/v1/admin/groups/:name",
+      "probe": false,
+      "request": {
+        "name": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "oldName": "string",
+        "newName": "string",
+        "updatedKeys": "number",
+        "groups": "array",
+        "keyPool": "array",
+        "clientKeys": "array"
+      },
+      "notes": ":name 需要 URL 编码。"
+    },
+    {
+      "id": "groups-delete",
+      "page": "号池/网关",
+      "group": "分组",
+      "reuse": "common",
+      "method": "DELETE",
+      "path": "/v1/admin/groups/:name",
+      "probe": false,
+      "response": {
+        "ok": "boolean",
+        "groups": "array",
+        "keyPool": "array"
+      }
+    },
+    {
+      "id": "keys-add",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys",
+      "probe": false,
+      "request": {
+        "apiKey": "string",
+        "enabled?": "boolean",
+        "label?": "string",
+        "proxyUrl?": "string",
+        "chatAgentId?": "string",
+        "group?": "string|null"
+      },
+      "response": {
+        "ok": "boolean",
+        "slot": "object",
+        "groups": "array",
+        "keyPool": "array"
+      },
+      "notes": "添加账号弹窗（OAuth 授权 / Token 与 JSON / 本地导入三个页签，统一原生弹窗组件）共用/关联接口：① OAuth 授权走 /v1/admin/oauth/*（打开弹窗自动生成授权链接+每 2s 轮询，完成后自动入池）；② Token / JSON 栏——纯 WorkBuddy access token（非 JSON 且非 workbuddy: 前缀，textarea 每行一条）逐行 POST 本接口 apiKey=<token>，后端用该 token 调 WorkBuddy GET {AuthBase}/v2/plugin/accounts（Authorization: Bearer <token> + X-Client-Platform: workbuddy）换取 uid/nickname 等账号信息再写入 slot，取不到过期时间时 expiresAt 置 0（未知，不主动判过期）；账号 JSON（含 account/auth 或 uid/accessToken）或 workbuddy:<uid>|<accessToken>|<refreshToken>|<domain> 字符串同样逐行 POST 本接口；批量 JSON 数组/文件改走 /v1/admin/keys/import-json；③ 本地导入走 /v1/admin/keys/local-import/preview + /v1/admin/keys/local-import。apiKey 的具体解析格式按项目适配，但必须真实解析、去重/新增并持久化，非法输入返回可读 400 错误，不得假成功。proxyUrl/chatAgentId/group 必须真实写入该 slot。"
+    },
+    {
+      "id": "keys-patch",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "PATCH",
+      "path": "/v1/admin/keys/:slotId",
+      "probe": false,
+      "request": {
+        "enabled?": "boolean",
+        "label?": "string",
+        "group?": "string|null",
+        "proxyUrl?": "string",
+        "chatAgentId?": "string",
+        "clearCooldown?": "boolean"
+      },
+      "response": {
+        "ok": "boolean",
+        "groups": "array",
+        "keyPool": "array"
+      },
+      "notes": "局部更新凭证：enabled 启停并刷新热会话；label 备注；group 分组（null=移出）；proxyUrl 为该凭证独立出口代理（非空校验格式并持久化，返回快照带 maskedProxy；必须作用于该凭证全部上游出站流量并淘汰预热/亲和缓存；空串清除该账号独立代理，随后跟随设置页全局出口代理 egressProxyMode=system|manual）；chatAgentId 绑定自定义 Agent（空串清空恢复官方默认）；clearCooldown 清除冷却/连续失败计数。"
+    },
+    {
+      "id": "keys-delete",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "DELETE",
+      "path": "/v1/admin/keys/:slotId",
+      "probe": false,
+      "response": {
+        "ok": "boolean",
+        "groups": "array",
+        "keyPool": "array"
+      }
+    },
+    {
+      "id": "keys-batch",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/batch",
+      "probe": false,
+      "request": {
+        "action": "enable|disable|delete|recheck|set-group|set-proxy",
+        "slotIds": {
+          "$items": "string"
+        },
+        "group": "string|null",
+        "proxyUrl": "string|null",
+        "proxyUrls": {
+          "$items": "string"
+        }
+      },
+      "response": {
+        "ok": "boolean",
+        "affected": "number",
+        "changed": "number",
+        "okCount": "number",
+        "failedCount": "number",
+        "reports": "array",
+        "groups": "array",
+        "keyPool": "array"
+      },
+      "notes": "批量操作：enable/disable/delete 修改账号状态并返回 affected；recheck 逐账号清冷却并探活/重拉额度，返回 affected/okCount/failedCount/reports；set-group 批量归组（group=null 移回全局池，新分组名会自动创建）；set-proxy 将 proxyUrl/proxyUrls 解析校验后轮询分配给目标账号（空串或 direct/直连 清除该账号独立代理，随后跟随设置页全局出口代理），返回 affected/changed 并重建预热池。"
+    },
+    {
+      "id": "keys-recheck",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/:slotId/recheck",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean",
+        "recovered": "boolean",
+        "slot?": "object",
+        "groups": "array",
+        "keyPool": "array"
+      }
+    },
+    {
+      "id": "keys-export",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/export",
+      "probe": false,
+      "request": {
+        "slotIds?": {
+          "$items": "string"
+        }
+      },
+      "response": {
+        "ok": "boolean",
+        "exportedAt": "string",
+        "version": "number",
+        "credentials": {
+          "$items": {
+            "apiKey": "string",
+            "enabled": "boolean",
+            "label?": "string",
+            "group?": "string",
+            "proxyUrl?": "string",
+            "chatAgentId?": "string"
+          }
+        },
+        "account_count": "number",
+        "exported_data": {
+          "$items": {
+            "id": "string",
+            "email": "string",
+            "uid": "string",
+            "nickname": "string",
+            "access_token": "string",
+            "refresh_token": "string",
+            "token_type": "string",
+            "expires_at": "number",
+            "domain": "string",
+            "dosage_notify_code": "string",
+            "payment_type": "string",
+            "quota_raw": "object",
+            "auth_raw": "object",
+            "profile_raw": "object",
+            "usage_raw": "object",
+            "status": "string",
+            "quota_query_last_error": "string",
+            "quota_query_last_error_at": "number",
+            "usage_updated_at": "number",
+            "created_at": "number",
+            "last_used": "number",
+            "last_switched_at": "number",
+            "enabled": "boolean",
+            "label?": "string",
+            "group?": "string",
+            "proxy?": "string",
+            "chat_agent_id?": "string"
+          }
+        }
+      },
+      "notes": "导出所选（slotIds 缺省=全部）凭证备份 JSON：保留旧版 ok/exportedAt/version/credentials[]（apiKey 明文可直接再次 POST /v1/admin/keys/import-json 恢复，兼容旧流程）；新增 account_count（数量）与 exported_data[]，字段形状对齐 Cockpit Tools 导出格式（expires_at 为毫秒，created_at/last_used/last_switched_at 为秒），并额外带本项目扩展字段 label?/group?/proxy?/chat_agent_id?/enabled 供重新导入恢复元数据。前端“导出凭证 (JSON)”下载的文件内容为裸账号对象数组 [exported_data...]（与 Cockpit Tools 自身 WorkBuddy 导出格式一致，Cockpit 导入只认根数组或 {accounts:[...]}/{items:[...]}），文件名 workbuddy_accounts_YYYY-MM-DD.json，可直接被 Cockpit Tools 或本接口的 /v1/admin/keys/import-json 再导入。"
+    },
+    {
+      "id": "keys-import-json",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/import-json",
+      "probe": false,
+      "request": "支持：根数组 / {credentials:[...]} / {exported_data:[...]} / {account_count,exported_data} / {accounts:[...]} / Cockpit Tools 整份自动备份 {accounts:{platforms:{workbuddy:{account_count,exported_data}}}} / 单个凭证对象；凭证字段同 keys-export.credentials[]/exported_data[]",
+      "response": {
+        "ok": "boolean",
+        "imported": "number",
+        "added": "number",
+        "updated": "number",
+        "skipped": "number",
+        "errors": "array",
+        "groups": "array",
+        "keyPool": "array"
+      },
+      "notes": "接受根数组、{credentials:[...]}、{exported_data:[...]}、{account_count,exported_data}、{accounts:[...]}、Cockpit Tools 整份自动备份 {accounts:{platforms:{workbuddy:{account_count,exported_data}}}}，或单个凭证对象。每条优先取 apiKey（原始 info JSON 或 workbuddy:uid|access|refresh|domain）；缺省时回退 Cockpit Tools 蛇形字段 uid/nickname/email/access_token/refresh_token/token_type/expires_at/domain（顶层缺失时从 auth_raw/profile_raw 回填）；另支持本项目字段 enabled、label 或 note、group、proxy 或 proxyUrl、chatAgentId 或 chat_agent_id。按凭证（uid）去重合并（同凭证覆盖更新）、同步额度并按需自动补齐 Agent；非法/完全无效返回 400。"
+    },
+    {
+      "id": "keys-local-import-preview",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/admin/keys/local-import/preview",
+      "probe": false,
+      "response": {
+        "ok": "boolean",
+        "supported": "boolean",
+        "source": "string",
+        "accounts": {
+          "$items": {
+            "id": "string",
+            "label": "string",
+            "accountId?": "string",
+            "email?": "string",
+            "region?": "string",
+            "accessTokenValid": "boolean",
+            "sessionExpired": "boolean",
+            "alreadyExists": "boolean",
+            "existingEnabled": "boolean|null"
+          }
+        },
+        "errors": "array"
+      },
+      "notes": "AWS Quick 专属适配：扫描本机 AWS Quick 桌面客户端登录态，只返回非敏感元数据（绝不返回 token/cookie）；前端显示可勾选账号，已存在账号需显式勾选才覆盖。其他项目可替换为自身本机凭据发现来源，但保持字段与 supported/source/accounts/errors 结构。"
+    },
+    {
+      "id": "keys-local-import",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/local-import",
+      "probe": false,
+      "request": {
+        "ids": {
+          "$items": "string"
+        },
+        "enabled": "boolean"
+      },
+      "response": {
+        "ok": "boolean",
+        "found": "number",
+        "imported": "number",
+        "added": "number",
+        "updated": "number",
+        "skippedExisting": "number",
+        "failed": "number",
+        "results": "array",
+        "scanErrors": "array",
+        "groups": "array",
+        "keyPool": "array"
+      },
+      "notes": "导入所选（ids 缺省=全部未在池中的新账号）本机登录态账号；已存在账号仅在显式点名 ids 时覆盖更新且沿用原启停状态；返回 added/updated/failed/results 并同步额度。 目标项目原生实现可按自身凭据格式扩展本地导入；覆盖导入保留原分组/代理/备注与启停状态。"
+    },
+    {
+      "id": "keys-clear-cloud-sessions",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/clear-cloud-sessions",
+      "probe": false,
+      "request": {
+        "slotIds": {
+          "$items": "string"
+        }
+      },
+      "response": {
+        "ok": "boolean",
+        "totalDeleted": "number",
+        "totalPurged": "number",
+        "okCount": "number",
+        "partialCount": "number",
+        "failedCount": "number",
+        "results": "array",
+        "keyPool": "array"
+      },
+      "notes": "批量清理云端会话/回收站并重置任务流线程（前端按 5 个一批调用）；部分失败返回 partial 状态与 warning；不支持云会话的项目必须返回可读错误或空结果，不得伪造删除数量。"
+    },
+    {
+      "id": "keys-sync-agents",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/sync-agents",
+      "probe": false,
+      "request": {
+        "slotIds": {
+          "$items": "string"
+        },
+        "mode": "upgrade|create",
+        "name": "string",
+        "description": "string",
+        "instructions": "string",
+        "setAsDefault": "boolean"
+      },
+      "response": {
+        "ok": "boolean",
+        "mode": "string",
+        "setAsDefault": "boolean",
+        "total": "number",
+        "upgraded": "number",
+        "created": "number",
+        "unchanged": "number",
+        "failedCount": "number",
+        "results": "array",
+        "keyPool": "array"
+      },
+      "notes": "批量同步/创建云端 Agent（前端按 5 个一批调用）：mode=upgrade 同名原地升级否则创建，create 强制新建；setAsDefault=true 更新账号 chatAgentId 并刷新热会话；部分失败仍 200 并在 results[].status=\"error\" 返回错误。"
+    },
+    {
+      "id": "keys-agents-list",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/admin/keys/:slotId/agents",
+      "probe": false,
+      "response": {
+        "ok": "boolean",
+        "slotId": "string",
+        "boundAgentId": "string",
+        "agents": "array"
+      },
+      "notes": "从项目上游/本地拉取该凭证可用 Agent 列表与当前绑定 chatAgentId（AWS Quick 经 WS 拉取）。"
+    },
+    {
+      "id": "keys-agents-ensure",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/:slotId/agents/ensure",
+      "probe": false,
+      "request": {
+        "upgrade": "boolean",
+        "mode": "upgrade|create",
+        "name": "string",
+        "description": "string",
+        "instructions": "string",
+        "setAsDefault": "boolean",
+        "forceCreate": "boolean"
+      },
+      "response": {
+        "ok": "boolean",
+        "slotId": "string",
+        "chatAgentId": "string",
+        "action": "string",
+        "boundAsDefault": "boolean",
+        "previousName": "string",
+        "agents": "array",
+        "keyPool": "array"
+      },
+      "notes": "自动查找/创建/升级并绑定标准编程 Agent；upgrade=true 时返回 action=upgraded|created|unchanged；否则 ensure 现有或创建。"
+    },
+    {
+      "id": "keys-agents-update",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/keys/:slotId/agents/update",
+      "probe": false,
+      "request": {
+        "agentId": "string",
+        "name": "string",
+        "description": "string",
+        "instructions": "string",
+        "setAsDefault": "boolean"
+      },
+      "response": {
+        "ok": "boolean",
+        "slotId": "string",
+        "agentId": "string",
+        "agents": "array",
+        "keyPool": "array"
+      },
+      "notes": "热更新并发布指定 Agent 的名称/描述/系统指令；setAsDefault=true 时同步绑定账号并刷新热会话。"
+    },
+    {
+      "id": "oauth-discovery-url",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/oauth/discovery-url",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean",
+        "discoveryUrl": "string",
+        "nonce": "string"
+      },
+      "notes": "返回本机 discovery 授权入口链接（AWS Quick 为 quick.aws.com/sn?qwSurface=...，并监听 127.0.0.1:18080/callback 接收 callback 后自动开始流程）。其他项目可替换为自身登录链接/设备码，但保持 discoveryUrl 字段。"
+    },
+    {
+      "id": "oauth-start",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/oauth/start",
+      "probe": false,
+      "request": {
+        "discoveryCallbackUrl?": "string",
+        "issuerUrl?": "string",
+        "wsHost?": "string",
+        "region?": "string",
+        "label?": "string",
+        "proxyUrl?": "string",
+        "chatAgentId?": "string",
+        "enabled?": "boolean",
+        "group?": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "flowId": "string",
+        "authUrl": "string",
+        "redirectUri": "string",
+        "issuerUrl": "string",
+        "wsHost": "string",
+        "region": "string",
+        "accountId": "string"
+      },
+      "notes": "开始 OAuth PKCE 流程：可由 discoveryCallbackUrl 解析 issuer/wsHost/accountId，或直接传 issuerUrl/wsHost/region；返回 flowId/authUrl/redirectUri 等，等待 completion/回调；enabled/label/proxyUrl/chatAgentId/group 在完成时写入新账号。"
+    },
+    {
+      "id": "oauth-status",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/admin/oauth/status",
+      "probe": false,
+      "query": {
+        "flowId": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "status": "string",
+        "error": "string",
+        "keyPool": "array"
+      },
+      "notes": "轮询 flowId 状态：pending|completed|error|not_found；completed 时附最新 keyPool；error 附可读 error。"
+    },
+    {
+      "id": "oauth-complete",
+      "page": "号池",
+      "group": "号池/凭证",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/oauth/complete",
+      "probe": false,
+      "request": {
+        "flowId": "string",
+        "callbackUrl": "string",
+        "label?": "string",
+        "proxyUrl?": "string",
+        "chatAgentId?": "string",
+        "enabled?": "boolean",
+        "group?": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "slot": "object",
+        "keyPool": "array"
+      },
+      "notes": "提交回调 URL 或 flowId 完成绑定，解析 OAuth 凭证并新增/更新账号、同步额度、按需创建 Agent；返回 slot 与最新 keyPool。"
+    },
+    {
+      "id": "affinity-clear",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/affinity/clear",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "清空当前内存/持久化的会话-账号亲和绑定表；返回 {ok:true}，随后 GET /v1/usage 的 affinities 为空。"
+    },
+    {
+      "id": "playground",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/playground",
+      "probe": false,
+      "request": {
+        "model": "string",
+        "prompt": "string"
+      },
+      "response": {
+        "choices": {
+          "$items": {
+            "message": {
+              "content?": "string",
+              "reasoning_content?": "string"
+            }
+          }
+        },
+        "model?": "string",
+        "usage?": "object",
+        "system_fingerprint?": "string"
+      },
+      "notes": "在线拨测：调用项目自身推理入口（实际经过网关上游路由），返回 OpenAI Chat Completions 兼容响应 choices[0].message.content/reasoning_content、usage、model、system_fingerprint；失败返回真实错误，禁止返回假文本。"
+    },
+    {
+      "id": "version-get",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/admin/version",
+      "probe": true,
+      "query": {
+        "force": "1 强制检查更新（也可用 POST）"
+      },
+      "response": {
+        "ok": "boolean",
+        "currentVersion": "string",
+        "latestVersion?": "string",
+        "hasUpdate": "boolean",
+        "releaseNotes?": "string",
+        "releaseUrl?": "string",
+        "repo?": "string",
+        "selfUpdate?": {
+          "enabled": "boolean",
+          "canApply": "boolean",
+          "canRollback": "boolean",
+          "builtinVersion?": "string",
+          "currentVersion?": "string",
+          "reason?": "string",
+          "supervised?": "boolean"
+        },
+        "updateInProgress?": "boolean"
+      },
+      "notes": "非自更新项目可返回 hasUpdate:false、selfUpdate.canApply/canRollback=false。"
+    },
+    {
+      "id": "update-apply",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/update/apply",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok?": "boolean",
+        "installedVersion?": "string",
+        "targetVersion?": "string",
+        "willRestart?": "boolean"
+      },
+      "notes": "仅在 /v1/admin/version 的 selfUpdate.canApply（apply）或 canRollback（rollback）为 true 时前端显示按钮；成功后可能重启服务，返回 installedVersion/targetVersion/willRestart。"
+    },
+    {
+      "id": "update-rollback",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/update/rollback",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok?": "boolean",
+        "installedVersion?": "string",
+        "targetVersion?": "string",
+        "willRestart?": "boolean"
+      },
+      "notes": "仅在 /v1/admin/version 的 selfUpdate.canApply（apply）或 canRollback（rollback）为 true 时前端显示按钮；成功后可能重启服务，返回 installedVersion/targetVersion/willRestart。"
+    },
+    {
+      "id": "password-change-legacy",
+      "page": "顶栏（已隐藏）",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "POST",
+      "path": "/v1/admin/password",
+      "probe": false,
+      "request": {
+        "oldPassword": "string",
+        "newPassword": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "token": "string"
+      },
+      "notes": "隐去登录后的兼容改密接口；v2 顶栏改密/退出按钮隐藏，免登录项目可返回 404 或 {ok:true}。"
+    },
+    {
+      "id": "auth-setup",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "POST",
+      "path": "/v1/admin/setup",
+      "probe": false,
+      "request": {
+        "password": "string（8-128位）"
+      },
+      "response": {
+        "ok": "boolean",
+        "token": "string"
+      },
+      "notes": "首次初始化管理员密码；仅本机回环+setup-status.needsSetup=true 时由前端调用。免登录项目可让 needsSetup 恒为 false，此接口可返回 404/403。"
+    },
+    {
+      "id": "auth-login",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "POST",
+      "path": "/v1/admin/login",
+      "probe": false,
+      "request": {
+        "password": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "token": "string"
+      },
+      "notes": "旧登录流程；免登录项目前端不会调用。"
+    },
+    {
+      "id": "auth-logout",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "POST",
+      "path": "/v1/admin/logout",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "旧退出流程；v2 顶栏隐藏退出按钮，免登录项目可返回 {ok:true}。"
+    },
+    {
+      "id": "auth-check-admin-api",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "GET",
+      "path": "/admin/api/auth/check",
+      "probe": false,
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "旧壳层会话检查；免登录固定 {ok:true}。"
+    },
+    {
+      "id": "auth-login-admin-api",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "POST",
+      "path": "/admin/api/auth/login",
+      "probe": false,
+      "request": {
+        "password": "string"
+      },
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "旧壳层登录（写 Cookie）；免登录项目无需启用。"
+    },
+    {
+      "id": "auth-logout-admin-api",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "POST",
+      "path": "/admin/api/auth/logout",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "旧壳层退出；免登录项目可返回 {ok:true}。"
+    },
+    {
+      "id": "auth-password-admin-api",
+      "page": "全局",
+      "group": "启动与会话",
+      "reuse": "optional",
+      "method": "POST",
+      "path": "/admin/api/auth/password",
+      "probe": false,
+      "request": {
+        "oldPassword": "string",
+        "newPassword": "string"
+      },
+      "response": {
+        "ok": "boolean"
+      },
+      "notes": "旧壳层改密；免登录项目顶栏按钮已隐藏。"
+    },
+    {
+      "id": "admin-api-overview-legacy",
+      "page": "总览（旧 Unified Overview 挂载兼容）",
+      "group": "总览",
+      "reuse": "optional",
+      "method": "GET",
+      "path": "/admin/api/overview",
+      "probe": false,
+      "query": {
+        "range": "today|7d|30d（缺省 today）"
+      },
+      "response": {
+        "bucketHours": "number",
+        "totals": "object|null",
+        "trend": "array",
+        "byModel": "array|null",
+        "byRoutedModel": "array|null",
+        "byAccount": "array|null",
+        "byAccountCredit": "array|null",
+        "byKey": "array|null",
+        "byIp": "array|null",
+        "recent": "array",
+        "upstreamAnomalies": {
+          "windowHours": "number",
+          "totals": "object",
+          "last1h": "object",
+          "last24h": "object",
+          "details": "object"
+        },
+        "pool": {
+          "total": "number|null",
+          "ok": "number|null",
+          "exhausted": "number|null",
+          "disabled": "number|null",
+          "inflight": "number|null",
+          "tripped": "number|null",
+          "strategy": "string|null"
+        },
+        "accounts": "array|null",
+        "gateway": {
+          "running": "boolean",
+          "port": "number",
+          "uptimeS": "number",
+          "version": "string"
+        },
+        "extra": "object",
+        "models": {
+          "total": "number|null",
+          "ok": "number|null"
+        },
+        "requests": {
+          "today": "number|null",
+          "success_rate": "number|null",
+          "errors_recent": "array"
+        },
+        "trend24": "null"
+      },
+      "notes": "旧版 Unified Overview 静态挂载（window.Overview.mount）兼容接口，v2 主界面总览实际使用 /v1/admin/overview；为覆盖前端源码全部引用列入契约，新项目可选实现，若实现需返回同名字段。"
+    },
+    {
+      "id": "proxy-subscriptions-list",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "GET",
+      "path": "/v1/admin/proxy/subscriptions",
+      "probe": true,
+      "response": {
+        "ok": "boolean",
+        "subscriptions": {
+          "$items": {
+            "id": "string",
+            "name": "string",
+            "maskedUrl": "string",
+            "nodeCount": "number",
+            "healthyCount": "number",
+            "unhealthyCount": "number",
+            "unprobedCount": "number",
+            "skippedCount": "number",
+            "nodes": {
+              "$items": {
+                "id": "string",
+                "name": "string",
+                "protocol": "string",
+                "host": "string",
+                "port": "number",
+                "maskedUrl": "string",
+                "healthy?": "boolean",
+                "latencyMs?": "number",
+                "checkedAt?": "string",
+                "healthError?": "string"
+              }
+            },
+            "skipped": "array",
+            "createdAt": "string",
+            "updatedAt": "string",
+            "lastProbedAt?": "string",
+            "lastError?": "string"
+          }
+        }
+      },
+      "notes": "列出已保存的代理订阅及节点健康状态（healthy/unhealthy/unprobed 计数与每个节点 healthy/latencyMs/checkedAt/healthError）；凭据与订阅链接 query 均掩码返回。"
+    },
+    {
+      "id": "proxy-subscriptions-create",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/proxy/subscriptions",
+      "probe": false,
+      "request": {
+        "name?": "string",
+        "url?": "http:// 或 https:// 订阅链接；后端经全局/系统代理解析拉取（2MB/15s 限制）",
+        "content?": "直接粘贴的节点内容（HTTP/HTTPS/SOCKS5 列表、Base64 订阅、Clash YAML http/socks5 节点或 JSON）"
+      },
+      "response": {
+        "ok": "boolean",
+        "subscription": {
+          "id": "string",
+          "name": "string",
+          "maskedUrl": "string",
+          "nodeCount": "number",
+          "healthyCount": "number",
+          "unhealthyCount": "number",
+          "unprobedCount": "number",
+          "skippedCount": "number",
+          "nodes": {
+            "$items": {
+              "id": "string",
+              "name": "string",
+              "protocol": "string",
+              "host": "string",
+              "port": "number",
+              "maskedUrl": "string",
+              "healthy?": "boolean",
+              "latencyMs?": "number",
+              "checkedAt?": "string",
+              "healthError?": "string"
+            }
+          },
+          "skipped": "array",
+          "createdAt": "string",
+          "updatedAt": "string",
+          "lastProbedAt?": "string",
+          "lastError?": "string"
+        },
+        "subscriptions": "array"
+      },
+      "notes": "添加订阅并解析节点，同时立即检测节点可用性（默认经节点 HEAD/GET https://quick.aws.com/，6s 超时，并发 8；可用环境变量 PROXY_PROBE_URL/PROXY_PROBE_TIMEOUT_MS/PROXY_PROBE_CONCURRENCY 调整）；支持 Base64、Clash YAML 子集（http/https/socks5/socks5h/ss）、node|url、host:port[:user:pass] 简写与 SIP002 ss:// 链接；SS 支持 aes-128-gcm / aes-256-gcm / chacha20-ietf-poly1305；不支持的协议（vmess/vless/trojan/ssr/hysteria 等）记入 skipped 并给出原因；无可用节点返回 400 no_proxy_nodes；持久化到 dataDir/proxy-subscriptions.json。"
+    },
+    {
+      "id": "proxy-subscriptions-update",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "PATCH",
+      "path": "/v1/admin/proxy/subscriptions/:id",
+      "probe": false,
+      "request": {
+        "name?": "string",
+        "url?": "string",
+        "content?": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "subscription": {
+          "id": "string",
+          "name": "string",
+          "maskedUrl": "string",
+          "nodeCount": "number",
+          "healthyCount": "number",
+          "unhealthyCount": "number",
+          "unprobedCount": "number",
+          "skippedCount": "number",
+          "nodes": {
+            "$items": {
+              "id": "string",
+              "name": "string",
+              "protocol": "string",
+              "host": "string",
+              "port": "number",
+              "maskedUrl": "string",
+              "healthy?": "boolean",
+              "latencyMs?": "number",
+              "checkedAt?": "string",
+              "healthError?": "string"
+            }
+          },
+          "skipped": "array",
+          "createdAt": "string",
+          "updatedAt": "string",
+          "lastProbedAt?": "string",
+          "lastError?": "string"
+        },
+        "subscriptions": "array"
+      },
+      "notes": "重命名订阅，或更新 url/content 并重新解析保存节点。 节点内容更新/刷新后自动执行可用性检测。"
+    },
+    {
+      "id": "proxy-subscriptions-delete",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "DELETE",
+      "path": "/v1/admin/proxy/subscriptions/:id",
+      "probe": false,
+      "response": {
+        "ok": "boolean",
+        "subscriptions": "array"
+      },
+      "notes": "删除订阅；已分配给账号的独立 proxyUrl 不自动清除（需手动/批量清除或重新分配）。"
+    },
+    {
+      "id": "proxy-subscriptions-refresh",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/proxy/subscriptions/:id/refresh",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean",
+        "subscription": {
+          "id": "string",
+          "name": "string",
+          "maskedUrl": "string",
+          "nodeCount": "number",
+          "healthyCount": "number",
+          "unhealthyCount": "number",
+          "unprobedCount": "number",
+          "skippedCount": "number",
+          "nodes": {
+            "$items": {
+              "id": "string",
+              "name": "string",
+              "protocol": "string",
+              "host": "string",
+              "port": "number",
+              "maskedUrl": "string",
+              "healthy?": "boolean",
+              "latencyMs?": "number",
+              "checkedAt?": "string",
+              "healthError?": "string"
+            }
+          },
+          "skipped": "array",
+          "createdAt": "string",
+          "updatedAt": "string",
+          "lastProbedAt?": "string",
+          "lastError?": "string"
+        },
+        "subscriptions": "array"
+      },
+      "notes": "重新拉取订阅 URL 并解析更新节点；拉取失败保留旧节点并记录 lastError 返回 502。 节点内容更新/刷新后自动执行可用性检测。"
+    },
+    {
+      "id": "proxy-subscriptions-apply",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/proxy/subscriptions/:id/apply",
+      "probe": false,
+      "request": {
+        "nodeIds?": {
+          "$items": "string"
+        },
+        "slotIds?": {
+          "$items": "string"
+        },
+        "scope?": "\"enabled\"|\"unproxied\"|\"all\"（未传 slotIds 时生效；默认 enabled）"
+      },
+      "response": {
+        "ok": "boolean",
+        "subscriptionId": "string",
+        "scope": "string",
+        "affected": "number",
+        "changed": "number",
+        "nodeCount": "number",
+        "unhealthySkipped": "number",
+        "maxPerNode": "number",
+        "maxAccounts": "number",
+        "requestedTargets": "number",
+        "unassigned": "number",
+        "assignments": {
+          "$items": {
+            "slotId": "string",
+            "label": "string",
+            "nodeId": "string",
+            "nodeName": "string",
+            "maskedProxy": "string",
+            "changed": "boolean"
+          }
+        },
+        "groups": "array",
+        "keyPool": "array"
+      },
+      "notes": "一键添加节点：按所选节点（缺省全部）仅取健康节点（健康状态未知时先自动探测；仅 healthy=true 参与分配，不可用节点跳过并在 unhealthySkipped 返回）；每个节点最多分配 5 个账号（maxPerNode=5），每个账号仅取 1 个节点，按节点列表顺序轮询（账号少于节点时一账号一节点）；目标账号超过 nodes×5 时仅前 maxAccounts 个账号被分配并在 unassigned 返回未分配数；目标范围支持 slotIds 或 scope=enabled|unproxied|all；无目标返回 400 no_target_accounts，全部节点不可用返回 400 no_healthy_proxy_nodes。"
+    },
+    {
+      "id": "proxy-subscriptions-probe",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/proxy/subscriptions/:id/probe",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean",
+        "subscription": {
+          "id": "string",
+          "name": "string",
+          "maskedUrl": "string",
+          "nodeCount": "number",
+          "healthyCount": "number",
+          "unhealthyCount": "number",
+          "unprobedCount": "number",
+          "skippedCount": "number",
+          "nodes": {
+            "$items": {
+              "id": "string",
+              "name": "string",
+              "protocol": "string",
+              "host": "string",
+              "port": "number",
+              "maskedUrl": "string",
+              "healthy?": "boolean",
+              "latencyMs?": "number",
+              "checkedAt?": "string",
+              "healthError?": "string"
+            }
+          },
+          "skipped": "array",
+          "createdAt": "string",
+          "updatedAt": "string",
+          "lastProbedAt?": "string",
+          "lastError?": "string"
+        },
+        "subscriptions": "array"
+      },
+      "notes": "立即对订阅全部节点执行连通性检测（HEAD/GET PROXY_PROBE_URL 经节点代理），更新 healthy/latencyMs/checkedAt/healthError 与 lastProbedAt 并持久化。"
+    },
+    {
+      "id": "proxy-subscriptions-clear",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/proxy/subscriptions/:id/clear",
+      "probe": false,
+      "request": {
+        "slotIds?": {
+          "$items": "string"
+        }
+      },
+      "response": {
+        "ok": "boolean",
+        "subscriptionId": "string",
+        "affected": "number",
+        "cleared": "number",
+        "assignments": {
+          "$items": {
+            "slotId": "string",
+            "label": "string",
+            "previousMaskedProxy": "string"
+          }
+        },
+        "groups": "array",
+        "keyPool": "array"
+      },
+      "notes": "一键取消该订阅分配的独立代理：仅清除当前 proxyUrl 匹配该订阅分配记录（assignedProxies 跟踪，订阅节点轮换后仍可清除旧节点代理）或当前节点 URL 的账号（可选 slotIds 限定范围），清空为跟随设置页全局出口代理；不触碰手动配置或其他订阅的代理。"
+    },
+    {
+      "id": "tasks-schedule-get",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/v1/admin/tasks/schedule",
+      "probe": false,
+      "response": {
+        "ok": "boolean",
+        "tasks": "array",
+        "scheduler": {
+          "enabled": "boolean",
+          "running": "boolean",
+          "last_tick": "string",
+          "last_error": "string",
+          "updatedAt?": "string"
+        }
+      },
+      "notes": "通用后端实现：读取计划任务配置（data/console/schedule.json）。"
+    },
+    {
+      "id": "tasks-schedule-post",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/v1/admin/tasks/schedule",
+      "probe": false,
+      "request": {
+        "key?": "string",
+        "enabled?": "boolean",
+        "times?": "array",
+        "jitter_minutes?": "number",
+        "label?": "string",
+        "tasks?": "object"
+      },
+      "response": {
+        "ok": "boolean",
+        "tasks": "array",
+        "scheduler": "object"
+      },
+      "notes": "通用后端实现：局部 patch 计划任务配置；支持 {key,...} 或 {tasks:{key:{...}}}。立即执行由 /v1/admin/tasks/run 项目适配。"
+    },
+    {
+      "id": "tasks-run",
+      "page": "设置",
+      "group": "设置",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/v1/admin/tasks/run",
+      "probe": false,
+      "request": {
+        "action": "string"
+      },
+      "response": {
+        "ok": "boolean",
+        "summary": "any"
+      },
+      "notes": "立即执行某计划任务（如 checkin）；有 adapter 转发，无 adapter 返回 501 adapter_not_configured。"
+    },
+    {
+      "id": "models-sync",
+      "page": "模型",
+      "group": "模型",
+      "reuse": "adapter",
+      "method": "POST",
+      "path": "/api/models/sync",
+      "probe": false,
+      "request": {
+        "force?": "boolean"
+      },
+      "response": {
+        "ok?": "boolean",
+        "models?": "number",
+        "warnings?": "array"
+      },
+      "notes": "模型页刷新目录：有 adapter 转发，无 adapter 返回 501 adapter_not_configured（前端提示后回退本地 models.json）。"
+    },
+    {
+      "id": "client-drift-get",
+      "page": "设置",
+      "group": "客户端契约",
+      "reuse": "common",
+      "method": "GET",
+      "path": "/api/client-drift",
+      "probe": true,
+      "query": {
+        "force": "1（可选，强制穿透 1h 缓存重检）"
+      },
+      "response": {
+        "ok": "boolean",
+        "level": "string",
+        "badge_level": "string",
+        "badge_text": "string",
+        "consistent": "boolean",
+        "has_newer_client": "boolean",
+        "headline": "string",
+        "checked_at": "string",
+        "reasons": {
+          "$items": "string"
+        },
+        "items": {
+          "$items": {
+            "key": "string",
+            "level": "string",
+            "title": "string",
+            "detail": "string",
+            "action": "string"
+          }
+        },
+        "snapshot": "object|null",
+        "baseline": {
+          "version": "string",
+          "upstream": "string",
+          "updated_at": "string"
+        },
+        "remote?": "object|null"
+      },
+      "notes": "客户端契约状态：本地官方客户端 app.asar 语义指纹/头集合/上游地址/UA 模板 vs client_baseline.json，并叠加官网最新版本核对（6h 缓存）。返回 badge_level(ok|warn|error)/consistent/reasons/items/remote；前端顶栏徽章与设置页第一分组「客户端契约」直接消费。probe=true 要求所有模式（local/adapter/proxy 原生或侧车派生）都必须 200 返回合法 JSON。"
+    },
+    {
+      "id": "client-drift-recheck",
+      "page": "设置",
+      "group": "客户端契约",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/api/client-drift/recheck",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean",
+        "level": "string",
+        "badge_level": "string",
+        "badge_text": "string",
+        "consistent": "boolean",
+        "has_newer_client": "boolean",
+        "headline": "string",
+        "checked_at": "string",
+        "reasons": {
+          "$items": "string"
+        },
+        "items": {
+          "$items": {
+            "key": "string",
+            "level": "string",
+            "title": "string",
+            "detail": "string",
+            "action": "string"
+          }
+        },
+        "snapshot": "object|null",
+        "baseline": {
+          "version": "string",
+          "upstream": "string",
+          "updated_at": "string"
+        },
+        "remote?": "object|null"
+      },
+      "notes": "「重新检测」按钮：强制穿透缓存重新读取客户端包并核对官网最新版，响应与 GET /api/client-drift 同构。"
+    },
+    {
+      "id": "client-drift-rebaseline",
+      "page": "设置",
+      "group": "客户端契约",
+      "reuse": "common",
+      "method": "POST",
+      "path": "/api/client-drift/rebaseline",
+      "probe": false,
+      "request": {},
+      "response": {
+        "ok": "boolean",
+        "reason?": "string",
+        "old_version?": "string",
+        "new_version?": "string",
+        "backup?": "string",
+        "result": "object"
+      },
+      "notes": "「一键更新基线」按钮：存在 error 级契约漂移时必须拒绝（ok:false + reason），允许时先备份旧基线为 client_baseline.json.bak-YYYYmmdd-HHMMSS 再写入新基线，返回 {ok, old_version, new_version, backup, result}。"
+    }
+  ]
+}

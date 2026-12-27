@@ -1,0 +1,184 @@
+{
+  "asar": "<client>/app.asar",
+  "asar_mtime": 1797511730,
+  "headers": [
+    "accept",
+    "acp-connection-id",
+    "b3",
+    "content-type",
+    "traceparent",
+    "user-agent",
+    "x-agent-intent",
+    "x-agent-purpose",
+    "x-b3-parentspanid",
+    "x-b3-sampled",
+    "x-b3-spanid",
+    "x-b3-traceid",
+    "x-codebuddy-request",
+    "x-conversation-id",
+    "x-conversation-message-id",
+    "x-conversation-request-id",
+    "x-domain",
+    "x-enterprise-id",
+    "x-ide-name",
+    "x-ide-type",
+    "x-ide-version",
+    "x-private-data",
+    "x-product",
+    "x-request-id",
+    "x-requested-with",
+    "x-tenant-id",
+    "x-trace-id",
+    "x-user-id"
+  ],
+  "known_extra": [
+    "x-machine-id",
+    "x-device-id",
+    "x-session-id",
+    "x-wb-uid",
+    "authorization",
+    "accept-language"
+  ],
+  "known_missing": [
+    "acp-connection-id"
+  ],
+  "note": "人工确认过的官方客户端契约基线。客户端升级后若检测到漂移，核对完出站画像再在控制台点「一键更新基线」。",
+  "raw_snippets": {
+    "applyGatewayHeaders": "sha256:a4fe07a54bc6264ed31015d8cc06b760",
+    "applyTraceHeaders": "sha256:0026523d7271751d48693845a86d69e7",
+    "buildVlmGatewayHeaders": "sha256:8f549e9b567f6688fea1daab53d41118"
+  },
+  "semantics": {
+    "applyGatewayHeaders": {
+      "calls_trace": true,
+      "fixed_values": [
+        [
+          "Accept",
+          "application/json"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ],
+        [
+          "X-Agent-Intent",
+          "craft"
+        ],
+        [
+          "X-Agent-Purpose",
+          "conversation"
+        ],
+        [
+          "x-codebuddy-request",
+          "1"
+        ],
+        [
+          "x-requested-with",
+          "XMLHttpRequest"
+        ]
+      ],
+      "set_headers": [
+        "accept",
+        "acp-connection-id",
+        "content-type",
+        "x-agent-intent",
+        "x-agent-purpose",
+        "x-codebuddy-request",
+        "x-conversation-id",
+        "x-conversation-message-id",
+        "x-conversation-request-id",
+        "x-request-id",
+        "x-requested-with"
+      ]
+    },
+    "applyTraceHeaders": {
+      "fixed_values": [
+        [
+          "X-B3-Sampled",
+          "1"
+        ]
+      ],
+      "set_headers": [
+        "b3",
+        "traceparent",
+        "x-b3-parentspanid",
+        "x-b3-sampled",
+        "x-b3-spanid",
+        "x-b3-traceid",
+        "x-trace-id"
+      ],
+      "templates": {
+        "b3": "${x}-${x}-1-${x}",
+        "traceparent": "00-${x}-${x}-01"
+      }
+    },
+    "buildVlmGatewayHeaders": {
+      "assign_headers": [
+        "User-Agent",
+        "X-Domain",
+        "X-Enterprise-Id",
+        "X-IDE-Name",
+        "X-IDE-Type",
+        "X-IDE-Version",
+        "X-Private-Data",
+        "X-Product",
+        "X-Tenant-Id",
+        "X-User-Id"
+      ],
+      "fixed_values": [
+        [
+          "X-IDE-Name",
+          "WorkBuddy"
+        ],
+        [
+          "X-IDE-Type",
+          "WorkBuddy"
+        ],
+        [
+          "X-Private-Data",
+          "true"
+        ]
+      ],
+      "ua_cli": true,
+      "ua_workbuddy": true
+    },
+    "header_defaults": [
+      [
+        "X-IDE-Name",
+        "WorkBuddy"
+      ],
+      [
+        "X-IDE-Type",
+        "WorkBuddy"
+      ],
+      [
+        "X-IDE-Version",
+        "0.0.0"
+      ],
+      [
+        "X-Private-Data",
+        "true"
+      ],
+      [
+        "X-Product",
+        "SaaS"
+      ]
+    ]
+  },
+  "snippet_names": [
+    "applyGatewayHeaders",
+    "applyTraceHeaders",
+    "buildVlmGatewayHeaders",
+    "header_defaults"
+  ],
+  "snippets": {
+    "applyGatewayHeaders": "sha256:bd49a35f3d73e861405d057c6be62883",
+    "applyTraceHeaders": "sha256:b0cb6376b7b2e6b1393eae72cc64aa2b",
+    "buildVlmGatewayHeaders": "sha256:66ce84ce93c76a2795746047676a5d71",
+    "header_defaults": "sha256:ebdbcb99bc04aba02384540e2682cceb"
+  },
+  "ua_template": "WorkBuddy/${n}",
+  "updated_at": "2026-12-18 01:51:13",
+  "upstream": "https://copilot.tencent.com/v2/chat/completions",
+  "version": "5.13.2"
+}

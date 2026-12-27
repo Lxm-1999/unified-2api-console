@@ -1,0 +1,35 @@
+# 本地工作数据 / 记忆
+.workbuddy/
+.workbuddy-ai/
+node_modules/
+logs/
+*.tmp
+*.log
+
+# 本地私有源码与运行数据（含第三方实装实现，禁止上传）
+backend-blueprint/
+backups*/
+docs/screenshots/
+docs/internal/
+reports/
+data/
+*.backup
+*.bak
+*.local.*
+*.orig
+
+# 本机配置、凭据与密钥
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+config.json
+console.config.json
+project-adapter.mjs
+project-adapter.json
+project-post-upgrade.mjs
+project-upgrade.mjs
+.pinned/
