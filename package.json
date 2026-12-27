@@ -2,7 +2,7 @@
   "name": "unified-2api-console-blueprint",
   "version": "2.6.0",
   "private": true,
-  "description": "统一反代 / 2API 控制台前端与零依赖通用后端蓝本",
+  "description": "反向代理 / 2API 控制台前端与零依赖通用后端蓝本",
   "license": "MIT",
   "engines": {
     "node": ">=18"
