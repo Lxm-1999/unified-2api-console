@@ -17,7 +17,7 @@ try {
   // 1. 蓝本 AGENTS.md 与 Playbook 关键条款自洽
   const agents = fs.readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
   const playbook = fs.readFileSync(path.join(ROOT, "docs", "AUTONOMOUS_UPGRADE_PLAYBOOK.md"), "utf8");
-  ok(agents.includes("一个字都不说") && agents.includes("AUTONOMOUS_UPGRADE_PLAYBOOK.md"), "蓝本 AGENTS 含零文字拖入触发规则与 Playbook 引用");
+  ok(agents.includes("无附加文本指令") && agents.includes("AUTONOMOUS_UPGRADE_PLAYBOOK.md"), "蓝本 AGENTS 含无文本附件触发规则与 Playbook 引用");
   ok(agents.includes("不限制原项目技术栈") && playbook.includes("从「总览」开始逐页打磨微循环"), "规则含不限技术栈通用后端与从总览逐页打磨策略");
   ok(playbook.includes('"postUpgrade": ["project-post-upgrade.mjs"') && playbook.includes("不带 `node ` 前缀"), "Playbook 写明 postUpgrade 脚本路径格式（不带 node 前缀）");
 
